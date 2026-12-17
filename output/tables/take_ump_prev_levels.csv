@@ -1,0 +1,5 @@
+prev,logit_all,se_all,logit_borderline,se_borderline
+ball,0.038,0.018,0.029,0.024
+called_strike,-0.128,0.026,-0.062,0.033
+foul,-0.03,0.027,0.011,0.035
+whiff,0.051,0.038,0.101,0.049

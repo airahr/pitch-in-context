@@ -1,0 +1,26 @@
+# Data (multi-GB raw Savant CSVs and processed tables; see README for how to rebuild)
+data/
+
+# Fitted model caches (gigabytes, regenerable via run_all.sh)
+models/
+
+# Run artifacts
+output/logs/
+output/.done/
+output/season/
+
+# R session files
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# macOS
+.DS_Store
+
+# Internal research log
+CLAUDE.md
+MEMORY.md
+
+# Prior study (kept local)
+GIS_final.pdf

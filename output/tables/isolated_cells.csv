@@ -1,0 +1,9 @@
+stage,tunnel_in,platesep_in,surface,n,dp_pp,y_rate,runner_event,two_strikes,three_balls,top_types
+swing,25,36,nn_ball,54,-1.7,0.37,0.019,0.22,0.02,"CH 26%, FF 20%, CU 15%"
+swing,25,60,nn_cstr,64,6.9,0,0.172,0.77,0.06,"SL 31%, CU 23%, ST 11%"
+swing,25,60,nn_swung,59,-24.7,0,0.186,0.8,0.05,"CU 29%, SL 24%, CH 14%"
+swing,25,38,prev_ball,56,1.7,0.339,0,0.18,0.16,"CH 23%, FF 20%, ST 12%"
+swing,18,38,prev_called_strike,60,-3.8,0.117,0,0.33,0.05,"SL 22%, CH 20%, ST 17%"
+swing,18,46,prev_foul,51,1.3,0.039,0.098,0.92,0.06,"SL 29%, FF 18%, CH 16%"
+whiff,25,60,nn_ball,75,0.2,0.413,0,0.53,0,"FF 28%, SL 16%, SI 15%"
+whiff,25,60,prev_ball,84,-0.6,0.274,0,0.57,0.11,"FF 33%, SI 14%, SL 13%"

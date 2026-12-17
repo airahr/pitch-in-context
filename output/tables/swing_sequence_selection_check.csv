@@ -1,0 +1,9 @@
+prev,subset,cells,correlation,range_sub_pp
+ball,looks_strike,259,0.958,-9.9 to 7.1
+called_strike,looks_strike,125,0.897,-3.7 to 10.6
+foul,looks_strike,138,0.972,-7.7 to 21.6
+whiff,looks_strike,89,0.971,-7 to 15.2
+ball,looks_ball,331,0.964,-10.2 to -2.3
+called_strike,looks_ball,211,0.671,-10.8 to -2.6
+foul,looks_ball,235,0.989,-16 to 9.5
+whiff,looks_ball,137,0.992,-17.1 to -2.4

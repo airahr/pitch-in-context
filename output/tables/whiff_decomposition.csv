@@ -1,0 +1,11 @@
+quantity,value
+"mean |change| in log P(whiff), total",0.0967
+  through the swing decision,0.0807
+  through contact,0.065
+share of variance: swing,0.702
+share of variance: contact,0.482
+share of variance: 2 x covariance,-0.183
+correlation of the two channels,-0.158
+"mean |change| in P(whiff per pitch), pp: total",0.942
+  swing channel,0.724
+  contact channel,0.662

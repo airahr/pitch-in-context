@@ -1,0 +1,11 @@
+surface,cells,correlation,mean_abs_diff_pp
+nn_ball,186,0.973,0.76
+nn_cstr,150,0.992,1.78
+nn_swung,146,0.819,3.18
+pnn_ball,129,0.922,0.75
+pnn_cstr,117,0.997,2.68
+pnn_swung,116,0.943,1.36
+prev_ball,147,0.986,0.6
+prev_called_strike,76,0.953,1.25
+prev_foul,86,0.848,1.61
+prev_whiff,29,-0.483,2.47

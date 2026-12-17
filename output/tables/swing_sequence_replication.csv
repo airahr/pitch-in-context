@@ -1,0 +1,5 @@
+prev,cells,correlation,mean_abs_diff_pp,range_23_pp
+ball,376,0.937,1.56,-8.9 to 3.9
+called_strike,225,0.966,1.88,-7 to 4.8
+foul,249,0.976,2.15,-10.4 to 17.9
+whiff,164,0.968,1.71,-12 to 6.8

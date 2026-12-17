@@ -1,0 +1,17 @@
+stage,surface,cells,correlation,max_abs_diff_pp
+swing,nn_ball,258,0.999,0.16
+swing,nn_cstr,188,0.999,0.2
+swing,nn_swung,188,1,0.16
+swing,pnn_swung,141,1,0.18
+swing,prev_ball,220,1,0.16
+swing,prev_called_strike,125,0.999,0.14
+swing,prev_foul,149,0.999,0.3
+swing,prev_whiff,68,1,0.17
+whiff,nn_ball,185,0.997,0.11
+whiff,nn_cstr,127,1,0.05
+whiff,nn_swung,121,1,0.14
+whiff,pnn_swung,85,1,0.08
+whiff,prev_ball,152,0.999,0.09
+whiff,prev_called_strike,78,0.999,0.12
+whiff,prev_foul,93,1,0.09
+whiff,prev_whiff,36,1,0.03
