@@ -24,3 +24,8 @@ MEMORY.md
 
 # Prior study (kept local)
 GIS_final.pdf
+
+# smoke-test outputs
+*_smoke.csv
+*_smoke.rds
+*_smoke.png

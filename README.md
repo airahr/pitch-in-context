@@ -1,6 +1,6 @@
 # Pitch Sequence Research
 
-*한국어 버전: [README.ko.md](README.ko.md)*
+*한국어 버전: [README.kr.md](README.kr.md) · 용어와 개념까지 풀어 쓴 한국어 상세판: [GUIDE.kr.md](GUIDE.kr.md)*
 
 **The question in one sentence:** when you already know everything about the incoming pitch — its location, speed, movement, the count, and who the batter, pitcher and catcher are — **do the pitches that came earlier in the plate appearance tell you anything more about the outcome?** Do baseball's old intuitions about "setting up" a pitch, tunneling, and changing a hitter's eye level actually show up in the data; if so, how large are they, and in whose head do they live — the batter's or the umpire's?
 
@@ -11,7 +11,7 @@ The data is MLB Statcast (Baseball Savant) pitch tracking for 2023–2026, rough
 ## 1. Why this approach
 
 ### Starting from a failed attempt
-This project's starting point is the author's own earlier study (a guided independent study at Nagoya University): a deep-learning model (LSTM + player embeddings) fed raw Statcast columns to predict a seven-class pitch outcome. Two things went wrong:
+This project's starting point is my own earlier study (a guided independent study at Nagoya University): a deep-learning model (LSTM + player embeddings) fed raw Statcast columns to predict a seven-class pitch outcome. Two things went wrong:
 
 - The variables went in unprocessed, so nobody could explain what the model had learned.
 - Rare outcomes like home runs were merged into broad categories, erasing exactly the differences that matter.
@@ -31,7 +31,8 @@ Each stage gets its own model, and the stages recombine cleanly into the full pi
 
 ### Fair scoring
 - Models are built on 2023 and scored **exactly once** on 2024. The 2024 data is never consulted while choosing models.
-- "Does the sequence help?" is always measured **on top of the best possible sequence-free model.** A weak baseline inflates sequence effects — which actually happened once (see section 9).
+- 2025 and 2026 enter only for the ABS natural experiment (section 7). Every specification stays frozen as chosen on 2023, and within each of those seasons the games are split in half — fit on one half, scored on the other — so no season comparison is ever scored on data its model saw.
+- "Does the sequence help?" is always measured **on top of the best possible sequence-free model.** A weak baseline inflates sequence effects — which actually happened once (see section 10).
 
 ---
 
@@ -39,7 +40,7 @@ Each stage gets its own model, and the stages recombine cleanly into the full pi
 
 Measuring a sequence effect requires first predicting swing/call/contact as well as the current pitch alone allows. This produced the project's second key discovery.
 
-**The batter decides about 0.2 seconds before the ball arrives.** So instead of the ball's final location, the model uses **where the ball would have ended up if it kept going the way it looked at decision time** (the projected location) and **how much it actually broke after that** (late break). This split improved prediction substantially. In other words, the swing responds not to where the ball went but to where it *looked like it was going* at the moment of commitment. For one pitch in seven, those two disagree about whether the pitch is in the zone — that gap is the quantitative expression of why breaking balls work.
+**The batter commits a fraction of a second — roughly 0.2 — before the ball arrives.** (That is the first approximation; section 8 sharpens it: the commitment point is really a fixed *distance* in front of the plate, about 28 feet, and batters genuinely differ in it.) So instead of the ball's final location, the model uses **where the ball would have ended up if it kept going the way it looked at decision time** (the projected location) and **how much it actually broke after that** (late break). This split improved prediction substantially. In other words, the swing responds not to where the ball went but to where it *looked like it was going* at the moment of commitment. For one pitch in seven, those two disagree about whether the pitch is in the zone — that gap is the quantitative expression of why breaking balls work.
 
 The rest of the baseline: count, pitch type, velocity, movement, and the individual tendencies of batter, pitcher and catcher. One more lesson: the pitcher's tendencies must enter at the level of **"this pitcher's this pitch type"**, not the pitcher as a whole (the same pitcher's different pitches draw swings at completely different rates).
 
@@ -62,11 +63,12 @@ A plate appearance may last one pitch or more than ten. That variable-length his
 
 The sequence effect is **small but real, and it replicates.** It is about 1% of what the baseline leaves unexplained — sequencing is not baseball's hidden giant variable, but it is not zero either, and its structure is strikingly consistent.
 
-- **The response flips with the previous pitch's result.** After a whiff or a foul, a nearly identical-looking pitch draws *more* swings (up to +10 points after a foul), while a different-looking one draws fewer. After a taken ball, the same pitch again gets taken again. Average these opposite reactions together and they nearly cancel — an early version of the analysis fell into exactly that trap.
+- **The response flips with the previous pitch's result.** After a whiff or a foul, a nearly identical-looking pitch draws *more* swings (up to +10 points after a foul), while a different-looking one draws fewer. After a taken ball, the same pitch again gets taken again. Average these opposite reactions together and they nearly cancel — my early analysis fell into exactly that trap.
 - **The batter's memory is indexed by "did it look similar at decision time."** Where the ball ended up at the plate is secondary.
+- **The memory is best summarized by the single most similar pitch, not by an accumulated count of exposures** — though repeated exposure near the same plate location does leave a small extra trace on top.
 - **Direction is also perceived direction.** After a ball, a pitch that *looks* like it is coming back toward the zone draws extra swings; whether it actually did barely matters. The swing decision runs entirely on decision-time visual information.
-- **In-game learning is real.** The effect of pitches seen in earlier PAs survives after controlling for past encounters in other games — it is learning within the game, not prior familiarity. One exception: the belief "this pitcher's X is a ball" does carry across games.
-- **The swing changes across repeated times facing a pitcher turned out to be pitcher fatigue,** not batter learning: it disappears once the pitcher's pitch count is controlled.
+- **In-game learning is real — but it is memory of specific pitches, not familiarity.** The response to individual pitches seen from this pitcher in earlier PAs survives after controlling for past encounters in other games: the batter is learning those pitches live. One exception: the belief "this pitcher's X is a ball" does carry across games.
+- **Merely facing the pitcher again, by itself, teaches the swing nothing.** The overall shift in swing rate the second and third time through looked like learning but turned out to be **pitcher fatigue** — it disappears once the pitcher's accumulated pitch count is controlled. In the swing stage, what repetition leaves behind is only the pitch-by-pitch memory above. (Contact is different — see the next section.)
 
 ## 5. What the contact (whiff) stage shows
 
@@ -74,7 +76,7 @@ Whether a swing connects follows completely different rules from whether to swin
 
 - All that remains is the **memory of pitches swung at.** Pitches merely taken contribute nothing to contact. The body learns only from swings.
 - **Tunneling is measurable in contact:** a pitch that tracks a remembered swung-at pitch until decision time and then separates at the plate adds a few points of whiff; a pitch identical all the way is hit *better*.
-- **Zone direction is completely irrelevant.** The swing decision cares whether the ball is coming toward the zone; contact cares only about trajectory similarity. (At one point this was understood backwards and later corrected.)
+- **Zone direction is completely irrelevant.** The swing decision cares whether the ball is coming toward the zone; contact cares only about trajectory similarity. (I had this backwards at one point and corrected it.)
 - **Facing the pitcher again improves contact.** This survives the pitch-count control — genuine learning, and the only stage where repetition itself shows up as learning.
 
 ## 6. What the umpire stage shows
@@ -108,15 +110,25 @@ In 2026 MLB introduced the ABS challenge system (appealing a call to the robot z
 
 ---
 
-## 8. When does the batter decide? (ongoing)
+## 8. When does the batter decide?
 
-- Pinning the decision point at "X seconds before arrival" versus "X feet in front of the plate": **distance wins.** The decision is anchored to the ball's position, not to a clock.
-- But slow pitches are watched **longer by either measure** before the commitment — neither fixed rule is complete. A rule where the decision distance varies with pitch speed is being tested now.
-- **Batters genuinely differ in their decision point** (one season's estimate holds up the next season). So far it is nearly unrelated to bat speed — the prior guess "fast bat = can wait longer" is not supported. Its relation to the ability to move the contact point (inside-out / pull adjustments) is being tested.
+- Pinning the decision point at "X seconds before arrival" versus "X feet in front of the plate": **distance wins.** The decision is anchored to the ball's position — roughly 28 feet in front of the plate — not to a clock.
+- Slow pitches are still watched **longer by either measure** before the commitment. A rule letting the decision distance vary with pitch speed was tried and **never beat the fixed distance** — the slow-pitch pattern looks like a difference between slow and fast pitches as populations, not a missing speed term in the rule.
+- **Batters genuinely differ in their decision point, and the trait is stable across four seasons** (and unmoved by the 2026 ABS rule change, as a batter trait should be). Pooling the seasons made the bat-tracking correlations real — and they tell the opposite story from my prior guess: faster bats and longer swings commit **earlier**, not later, presumably because a bigger swing takes longer to execute. The strongest correlate of an early decision point is how much the batter varies the contact depth (letting the ball travel vs meeting it out front) — which reads as *compensation for* committing early, not a license to wait.
 
 ---
 
-## 9. Hypotheses and assumptions we discarded
+## 9. Players as individuals
+
+Three follow-ups sharpened how individual players enter the models.
+
+- **Low-sample players can borrow from their own past.** A player the model has barely seen gets pulled toward the league average. Centering that pull on his *previous-season* tendencies instead (chase rate, in-zone swing rate) improves prediction exactly where it should — rookies and sparsely seen batters, three times the average gain — and nowhere else. The same trick on the pitcher side adds **nothing**: once the ball's physics and "this pitcher's this pitch type" are in the model, a pitcher's previous-season results carry no further information. Pitcher differences really do reduce to the physics of the ball; batter differences do not.
+- **Batters have genuine pitch-type weaknesses that the baseline lacked.** The baseline knew each batter's overall aggressiveness but not "struggles against sliders." Adding the batter × pitch-type interaction matters — in the contact stage it is *larger than the entire sequence effect there*. Its strongest single axis is the most familiar one in baseball: fastball hitters vs breaking-ball-and-offspeed hitters. But a few style axes are not the whole story — the unstructured version (this batter against this pitch type, cell by cell) beats the low-rank embedding.
+- **(in progress)** That matchup layer is now being folded into the baselines and the whole sequence analysis re-estimated on top of it. The worry is self-inflicted confounding: a batter weak against sliders keeps *seeing* sliders, so part of what looked like "memory of a similar pitch" could be static matchup in disguise. Whether the sequence effects survive this control is being checked now.
+
+---
+
+## 10. Hypotheses and assumptions I discarded
 
 Everything the data rejected along the way, kept so the same road is not walked twice.
 
@@ -139,34 +151,35 @@ Everything the data rejected along the way, kept so the same road is not walked 
 14. "The swing responds to where the pitch actually went" — perceived direction at decision time is five times stronger.
 
 **About umpires**
-15. "The call-stage sequence effect is all just the umpire's zone of the day" — most of it survives that control. (One early comparison got this backwards and was corrected.)
+15. "The call-stage sequence effect is all just the umpire's zone of the day" — most of it survives that control. (I got this backwards in one early comparison and corrected it.)
 16. "Batters read the umpire's zone of the day and adjust their swings" — calls made to *other* batters have zero effect on swings. Batters respond only to calls they received themselves. (Though section 7 shows the value of those own calls depended on the umpiring regime.)
 17. "The umpire-memory effect is an artifact of obvious pitches" — the opposite: it is concentrated on borderline pitches.
 18. "The count changes the shape of the zone" — only its size.
 19. "The gambler's fallacy is strongest on borderline pitches" (original paper) — not in this data.
 20. "The odd post-whiff pattern in 2026 final calls reflects challenge behavior" — challenge rates were ordinary. It was overfitting.
-21. "ABS won't affect the swing stage" (our pre-registered guess) — wrong. Batters were learning from calls too.
+21. "ABS won't affect the swing stage" (my pre-registered guess) — wrong. Batters were learning from calls too.
 
 **Data traps**
-22. "Drop pitches with missing physics" — dropping them breaks the PA sequence. This was a bug in the earlier study; we flag and keep them.
+22. "Drop pitches with missing physics" — dropping them breaks the PA sequence. This was a bug in my earlier study; now they are flagged and kept.
 23. "Savant's recorded call = the umpire's call" — from 2026 it is the *post-challenge final* call. The umpire's original call must be reconstructed by undoing overturns.
 24. "The ABS zone is judged by the center of the ball" — it is the edge of the ball.
 25. "Location coordinates mean the same thing every season" — 2026 measures at the middle of the plate, earlier seasons at the front edge. Unnoticed, this silently corrupts every cross-season comparison.
 26. "Extreme patterns in surface corners are real effects" — artifacts of a plotting bug plus tiny cells; they vanish under a minimum-sample rule per cell.
 27. "Baserunning events (steals etc.) distort results and must be excluded" — behavior does differ sharply, but the overall conclusions move 1–2%; blanket exclusion creates its own selection bias.
 28. "Speed this up with a GPU or more threads" — the models used here support neither on this machine. Solved with four-way parallelism over handedness groups.
+29. "Refresh player covariates to the evaluation season" — the individual effects already encode how the player moved since training, so swapping in newer stats counts the same information twice. The damage is worst for the best-known players — that signature is how the bug was caught. Player covariates must stay frozen as defined at training time.
 
 ---
 
-## 10. Next steps
+## 11. Next steps
 
-- The speed-dependent decision rule and its relation to contact-depth adjustment (running)
-- Is memory "the single most similar pitch" or "an accumulated count of exposures"? (running)
-- Strengthening individual effects for rookies / low-sample players with prior-season covariates
+- Feeding each batter's own decision point back into the baseline
+- Individual differences in sequence susceptibility — which batters get set up, and which pitchers do the setting
 - The post-contact stages: foul vs in play, exit velocity and launch angle
 - Tying all stages into expected runs — "the value of this pitch in this situation"
+- Then auditing baseball's received wisdom with those run values: the setup pitch, the 0-2 waste pitch, the high fastball that works even when everyone knows it is coming, shortening up with two strikes
 
-## 11. Repository layout and running
+## 12. Repository layout and running
 
 - `R/` shared functions; `scripts/` numbered in research order (01 data prep → 02 swing baseline → 03 swing sequence → 04 whiff → 05 calls → 06 ABS & direction → 07+ follow-ups)
 - Run with `./run_all.sh <script prefix>` — logs in `output/logs/`, tables in `output/tables/`, figures in `output/figures/`

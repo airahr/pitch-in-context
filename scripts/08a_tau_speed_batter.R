@@ -252,13 +252,36 @@ cat("adaptation vs tracking:\n"); print(res4[, lapply(.SD, function(x) if (is.nu
 if (!SMOKE) {
   fwrite(res3, "output/tables/batter_tau_tracking.csv")
   fwrite(ad, "output/tables/batter_tau_adaptation.csv")
-  png("output/figures/batter_tau.png", width = 1600, height = 750, res = 140)
-  par(mfrow = c(1, 2), mar = c(4.5, 4.5, 3, 1))
-  if (all(c("post_mean_2025", "post_mean_2026") %in% names(wide))) {
-    o <- wide[!is.na(post_mean_2025) & !is.na(post_mean_2026)]
-    plot(o$post_mean_2025, o$post_mean_2026, pch = 19, col = adjustcolor("grey20", 0.5),
-         xlab = "2025 decision point (s)", ylab = "2026 decision point (s)",
-         main = sprintf("Same batter, 2025 vs 2026 (r = %.2f)", cor(o$post_mean_2025, o$post_mean_2026)))
+  fwrite(tb, "output/tables/batter_tau_pooled.csv")
+  # Four panels: the 2023-24 retest pair (full-season scoring on both axes,
+  # the cleanest single-year look), the 2025-26 pair (half-season scoring,
+  # noisier by construction), the split-half view of the pooled estimate
+  # (two-year means; Spearman-Brown gives the 4-year reliability), and
+  # contact-depth variability with decile means.
+  png("output/figures/batter_tau.png", width = 1600, height = 1500, res = 140)
+  par(mfrow = c(2, 2), mar = c(4.5, 4.5, 3, 1))
+  pair_panel <- function(y1, y2, note) {
+    c1 <- paste0("post_mean_", y1); c2 <- paste0("post_mean_", y2)
+    if (!all(c(c1, c2) %in% names(wide))) return(invisible())
+    o <- wide[!is.na(get(c1)) & !is.na(get(c2))]
+    plot(o[[c1]], o[[c2]], pch = 19, col = adjustcolor("grey20", 0.5),
+         xlab = sprintf("%d decision point (s)", y1), ylab = sprintf("%d decision point (s)", y2),
+         main = sprintf("Same batter, %d vs %d (r = %.2f, %s)", y1, y2, cor(o[[c1]], o[[c2]]), note))
+    abline(0, 1, lty = 3)
+  }
+  pair_panel(2023, 2024, "full seasons")
+  pair_panel(2025, 2026, "half seasons")
+  m4 <- paste0("post_mean_", 2023:2026)
+  if (all(m4 %in% names(wide))) {
+    ok <- wide[, rowSums(is.na(.SD)) == 0, .SDcols = m4]
+    o <- copy(wide[ok])
+    o[, `:=`(odd = (post_mean_2023 + post_mean_2025) / 2,
+             even = (post_mean_2024 + post_mean_2026) / 2)]
+    rh <- cor(o$odd, o$even)
+    plot(o$odd, o$even, pch = 19, col = adjustcolor("grey20", 0.5),
+         xlab = "Mean of 2023 + 2025 (s)", ylab = "Mean of 2024 + 2026 (s)",
+         main = sprintf("Two-year means, split halves (r = %.2f; 4-yr reliability %.2f)",
+                        rh, 2 * rh / (1 + rh)))
     abline(0, 1, lty = 3)
   }
   if ("iy_sd" %in% names(tb)) {
@@ -266,6 +289,9 @@ if (!SMOKE) {
     plot(o$iy_sd, o$tau_bar, pch = 19, col = adjustcolor("grey20", 0.5),
          xlab = "SD of contact depth (in), 2025-26", ylab = "Pooled decision point (s)",
          main = sprintf("vs contact-depth variability (r = %.2f)", cor(o$iy_sd, o$tau_bar)))
+    o[, bin := cut(iy_sd, quantile(iy_sd, seq(0, 1, 0.1)), include.lowest = TRUE)]
+    bm <- o[, .(x = mean(iy_sd), yv = mean(tau_bar)), by = bin]
+    points(bm$x, bm$yv, pch = 15, col = "firebrick", cex = 1.4)
     abline(lm(o$tau_bar ~ o$iy_sd), col = "firebrick")
   }
   dev.off()
