@@ -97,8 +97,8 @@ d[, pa_in_game_pair := frank(at_bat_number, ties.method = "dense"),
 bunt_desc  <- c("foul_bunt", "missed_bunt", "bunt_foul_tip")
 swing_desc <- c("swinging_strike", "swinging_strike_blocked", "foul", "foul_tip",
                 "hit_into_play", bunt_desc)
-whiff_desc <- c("swinging_strike", "swinging_strike_blocked", "missed_bunt")
-foul_desc  <- c("foul", "foul_tip", "foul_bunt", "bunt_foul_tip")
+whiff_desc <- c("swinging_strike", "swinging_strike_blocked", "missed_bunt", "foul_tip")
+foul_desc  <- c("foul", "foul_bunt", "bunt_foul_tip")
 
 d[, `:=`(
   is_bunt   = description %in% bunt_desc,

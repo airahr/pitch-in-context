@@ -13,7 +13,7 @@ decision_position <- function(d, tau) {
 # (A ball in play ends the plate appearance, so it never precedes a pitch.)
 #   prev_out: none / ball / called_strike / whiff / foul / other
 add_prev_outcome <- function(d) {
-  d[, out_now := fcase(is_ball, "ball", is_called_strike, "called_strike",
+  d[, out_now := fcase(is_bunt, "other", is_ball, "ball", is_called_strike, "called_strike",
                        is_whiff, "whiff", is_foul, "foul", default = "other")]
   d[, prev_out := shift(out_now), by = pa_id]
   d[is.na(prev_out), prev_out := "none"]
@@ -160,7 +160,7 @@ add_lag_relation <- function(d, tau, l) {
     pos <- decision_position(d, tau)
     d[, `:=`(x_dec = pos$x, z_dec = pos$z)]
   }
-  d[, .out := fcase(is_whiff | is_foul, "swung", is_ball, "ball",
+  d[, .out := fcase(is_bunt, "other", is_whiff | is_foul, "swung", is_ball, "ball",
                     is_called_strike, "cstr", default = "other")]
   d[, `:=`(.xd = shift(x_dec, l), .zd = shift(z_dec, l), .px = shift(plate_x, l),
            .pz = shift(plate_z, l), .ph = shift(has_physics, l), .o = shift(.out, l)), by = pa_id]
@@ -213,7 +213,7 @@ add_nearest_memory <- function(d, tau) {
     pos <- decision_position(d, tau)
     d[, `:=`(x_dec = pos$x, z_dec = pos$z)]
   }
-  d[, .out := fcase(is_whiff | is_foul, "swung", is_ball, "ball",
+  d[, .out := fcase(is_bunt, "other", is_whiff | is_foul, "swung", is_ball, "ball",
                     is_called_strike, "cstr", default = "other")]
   add_zone_radius(d)
   cur <- d[has_physics == TRUE, .(pa_id, pn = pitch_number, xd = x_dec, zd = z_dec,
@@ -262,7 +262,7 @@ add_prev_pa_memory <- function(d, tau) {
     pos <- decision_position(d, tau)
     d[, `:=`(x_dec = pos$x, z_dec = pos$z)]
   }
-  d[, .out := fcase(is_whiff | is_foul, "swung", is_ball, "ball",
+  d[, .out := fcase(is_bunt, "other", is_whiff | is_foul, "swung", is_ball, "ball",
                     is_called_strike, "cstr", default = "other")]
   add_zone_radius(d)
   cur <- d[has_physics == TRUE, .(game_pk, pitcher, batter, ab = at_bat_number, pn = pitch_number,
@@ -312,7 +312,7 @@ add_cross_game_memory <- function(d, tau) {
     pos <- decision_position(d, tau)
     d[, `:=`(x_dec = pos$x, z_dec = pos$z)]
   }
-  d[, .out := fcase(is_whiff | is_foul, "swung", is_ball, "ball",
+  d[, .out := fcase(is_bunt, "other", is_whiff | is_foul, "swung", is_ball, "ball",
                     is_called_strike, "cstr", default = "other")]
   mt <- unique(d[, .(batter, pitcher, game_year, game_pk, game_date)])
   setorder(mt, batter, pitcher, game_year, game_date, game_pk)

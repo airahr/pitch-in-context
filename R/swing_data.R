@@ -9,6 +9,8 @@ prepare_swing_data <- function(d, rare_min = 2000, stage = c("swing", "whiff", "
   stage <- match.arg(stage)
   m <- d[pa_complete == TRUE & has_physics == TRUE & is_bunt == FALSE &
          description != "pitchout" & !is.na(plate_z_norm)]
+  pa_mult <- d[, uniqueN(pitcher), by = pa_id][V1 > 1, pa_id]
+  m <- m[!pa_id %in% pa_mult]
   if (stage == "whiff") m <- m[is_swing == TRUE]
   if (stage == "take")  m <- m[is_swing == FALSE & is_hbp == FALSE]
 
