@@ -1,4 +1,6 @@
-# Pitch Sequence Research
+# The Pitch in Context
+
+*Interpretable pitch-by-pitch modeling of the batter, the umpire, and the memory of the at-bat.*
 
 *한국어 버전: [README.kr.md](README.kr.md) · 용어와 개념까지 풀어 쓴 한국어 상세판: [GUIDE.kr.md](GUIDE.kr.md)*
 

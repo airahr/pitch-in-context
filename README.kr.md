@@ -1,4 +1,6 @@
-# 투구 시퀀스 연구
+# The Pitch in Context — 투구 시퀀스 연구
+
+*공 하나의 결과를, 그 공이 놓인 맥락(앞선 공들의 기억, 그 기억을 쓰는 타자와 심판)까지 포함해 해석 가능하게 분해한다.*
 
 *English version (default): [README.md](README.md) · 용어와 개념까지 풀어 쓴 상세판: [GUIDE.kr.md](GUIDE.kr.md)*
 
