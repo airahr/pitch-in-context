@@ -46,7 +46,7 @@ if (file.exists(tab_cache)) {
       d[is_whiff | is_foul, mean(!iz)], "\n")
 
   run_mem <- function() {
-    old <- grep("^(nn|pnn)_(tun|sep|back|dc)_|^has_(nn|pnn)_", names(d), value = TRUE)
+    old <- grep("^(nn|pnn)_(tun|sep|back|dc|dxp|dzp|dxd|dzd)_|^has_(nn|pnn)_", names(d), value = TRUE)
     old <- old[!grepl("_sv$|swungz|swungc", old)]
     if (length(old)) d[, (old) := NULL]
     add_nearest_memory(d, tau_seq); add_prev_pa_memory(d, tau_seq)

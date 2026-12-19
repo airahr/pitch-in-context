@@ -52,7 +52,7 @@ if (file.exists(tab_cache)) {
     # drop every column a previous pass wrote: the memory functions update
     # only matched rows, so stale median-filled values would otherwise
     # survive on rows with no memory and poison the recomputed has_ flags
-    old <- grep("^(nn|pnn)_(tun|sep|back|dc)_|^has_(nn|pnn)_", names(d), value = TRUE)
+    old <- grep("^(nn|pnn)_(tun|sep|back|dc|dxp|dzp|dxd|dzd)_|^has_(nn|pnn)_", names(d), value = TRUE)
     old <- old[!grepl("_sv$|ballb|ballo", old)]
     if (length(old)) d[, (old) := NULL]
     add_nearest_memory(d, tau_seq); add_prev_pa_memory(d, tau_seq)

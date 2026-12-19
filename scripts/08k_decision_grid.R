@@ -98,7 +98,7 @@ for (stage in c("swing", "whiff")) {
                       include.lowest = TRUE, labels = c("slow", "middle", "fast"))]
     sp <- rbindlist(lapply(done$value, function(v) {
       e <- point_ll(kind, v)$eta
-      p <- pmin(pmax(plogis(e[h$split == "valid"]), 1e-6), 1 - 1e-6)
+      vq[, p := pmin(pmax(plogis(e[h$split == "valid"]), 1e-6), 1 - 1e-6)]
       vq[, .(stage, kind, value = v, ll = -mean(y * log(p) + (1 - y) * log(1 - p)),
              mph = mean(release_speed)), by = speed]
     }))

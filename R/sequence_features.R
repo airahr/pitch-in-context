@@ -217,24 +217,32 @@ add_nearest_memory <- function(d, tau) {
                     is_called_strike, "cstr", default = "other")]
   add_zone_radius(d)
   cur <- d[has_physics == TRUE, .(pa_id, pn = pitch_number, xd = x_dec, zd = z_dec,
-                                  px = plate_x, pz = plate_z, crc = rc)]
+                                  px = plate_x, pz = plate_z, crc = rc, st = stand)]
   prv <- d[has_physics == TRUE & .out != "other",
            .(pa_id, ppn = pitch_number, pxd = x_dec, pzd = z_dec, ppx = plate_x, ppz = plate_z, prc = rc, out = .out)]
-  # every (current pitch, earlier pitch) pair in the same plate appearance
+  # every (current pitch, earlier pitch) pair in the same plate appearance;
+  # dxp/dzp (plate) and dxd/dzd (decision point) are the signed components of
+  # the current - remembered difference, x mirrored so positive = toward the
+  # batter (inside) for both stands, in inches
   pr <- prv[cur, on = .(pa_id, ppn < pn), nomatch = 0L, allow.cartesian = TRUE,
             .(pa_id, pn = i.pn, back = i.pn - x.ppn, out,
               tun = 12 * sqrt((i.xd - x.pxd)^2 + (i.zd - x.pzd)^2),
               sep = 12 * sqrt((i.px - x.ppx)^2 + (i.pz - x.ppz)^2),
-              dc  = i.crc - x.prc)]
+              dc  = i.crc - x.prc,
+              dxp = 12 * (i.px - x.ppx) * fifelse(i.st == "L", 1, -1),
+              dzp = 12 * (i.pz - x.ppz),
+              dxd = 12 * (i.xd - x.pxd) * fifelse(i.st == "L", 1, -1),
+              dzd = 12 * (i.zd - x.pzd))]
   pr[, dist := sqrt(tun^2 + sep^2)]
   nn <- pr[pr[, .I[which.min(dist)], by = .(pa_id, pn, out)]$V1]
-  w  <- dcast(nn, pa_id + pn ~ out, value.var = c("tun", "sep", "back", "dc"))
+  NNV <- c("tun", "sep", "back", "dc", "dxp", "dzp", "dxd", "dzd")
+  w  <- dcast(nn, pa_id + pn ~ out, value.var = NNV)
   for (o in c("swung", "ball", "cstr")) {
-    for (v in c("tun", "sep", "back", "dc")) {
+    for (v in NNV) {
       col <- paste0(v, "_", o)
       if (!col %in% names(w)) w[, (col) := NA_real_]
     }
-    setnames(w, paste0(c("tun", "sep", "back", "dc"), "_", o), paste0("nn_", c("tun", "sep", "back", "dc"), "_", o))
+    setnames(w, paste0(NNV, "_", o), paste0("nn_", NNV, "_", o))
   }
   cols <- grep("^nn_", names(w), value = TRUE)
   d[w, on = .(pa_id, pitch_number = pn), (cols) := mget(paste0("i.", cols))]
@@ -245,8 +253,8 @@ add_nearest_memory <- function(d, tau) {
       med <- median(d[get(h) == 1, get(v)])
       d[get(h) == 0 | is.na(get(v)), (v) := med]
     }
-    d[get(h) == 0 | is.na(get(paste0("nn_back_", o))), (paste0("nn_back_", o)) := 0]
-    d[get(h) == 0 | is.na(get(paste0("nn_dc_", o))), (paste0("nn_dc_", o)) := 0]
+    for (v in paste0("nn_", c("back", "dc", "dxp", "dzp", "dxd", "dzd"), "_", o))
+      d[get(h) == 0 | is.na(get(v)), (v) := 0]
   }
   d[, .out := NULL]
   invisible(d)
