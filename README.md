@@ -78,7 +78,7 @@ Whether a swing connects follows completely different rules from whether to swin
 
 - All that remains is the **memory of pitches swung at.** Pitches merely taken contribute nothing to contact. The body learns only from swings.
 - **Tunneling is measurable in contact:** a pitch that tracks a remembered swung-at pitch until decision time and then separates at the plate adds a few points of whiff; a pitch identical all the way is hit *better*.
-- **Zone direction is completely irrelevant.** The swing decision cares whether the ball is coming toward the zone; contact cares only about trajectory similarity. (I had this backwards at one point and corrected it.)
+- **Zone direction is irrelevant — but direction itself is not.** Contact never asks whether the ball is coming toward the zone: every zone-radial direction variable makes the model worse. But encode the difference from the remembered pitch as a signed 2-D vector — inside/outside and up/down, mirrored for batter handedness — and contact prediction clearly improves. The body distinguishes a pitch that drops below the remembered one from one that runs away off it, even though the strike zone plays no part; the signal lives mostly in the at-the-plate vector, consistent with contact having no early decision point.
 - **Facing the pitcher again improves contact.** This survives the pitch-count control — genuine learning, and the only stage where repetition itself shows up as learning.
 
 ## 6. What the umpire stage shows
