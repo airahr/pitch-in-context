@@ -177,7 +177,9 @@ Everything the data rejected along the way, kept so the same road is not walked 
 
 - Feeding each batter's own decision point back into the baseline
 - Individual differences in sequence susceptibility — which batters get set up, and which pitchers do the setting
-- The post-contact stages: foul vs in play, exit velocity and launch angle
+- Susceptibility by component: a scalar multiplier can only measure *how much* a batter responds, not *in which way*. A batter who commits early might swing at front-door pitches and spare back-door ones — errors that cancel in a single multiplier. The proper test (seen-direction component vs memory component, correlated with the decision point) has not been run yet.
+- Release-point information in the sequence: whether two pitches already looked different out of the hand (release separation as a third timepoint alongside decision point and plate), and whether pitchers whose release scatters across pitch types get sequenced against differently
+- The post-contact stages: foul vs in play, exit velocity and launch angle — including how pitch speed and late break translate into contact quality, and what separates batters who still produce good contact from a late decision point (a contact-quality map over decision point × swing speed)
 - Tying all stages into expected runs — "the value of this pitch in this situation"
 - Then auditing baseball's received wisdom with those run values: the setup pitch, the 0-2 waste pitch, the high fastball that works even when everyone knows it is coming, shortening up with two strikes
 
