@@ -148,7 +148,7 @@ if (file.exists(DIST_BPT)) { cat("Part 1 (dist bpt): cached\n") } else {
 TAB_T <- paste0("models/champion/tab_swing_time", sfx, ".rds")
 if (file.exists(TAB_T)) { tst <- readRDS(TAB_T) } else {
   cat("\n==== Part 2a: swing time-stack table ====\n")
-  tst <- readRDS("models/vecmem/tab_swing.rds")
+  tst <- readRDS("models/archive/vecmem/tab_swing.rds")
   d <- readRDS("data/processed/pitches.rds")
   pc <- d[, c(KEY, "plate_x", "plate_z", "sz_bot", "sz_top", "stand"), with = FALSE]
   rm(d); invisible(gc())
@@ -297,8 +297,8 @@ pT <- as.numeric(predict(fitT, teT, type = "response"))
 gains$st <- grow("champion vs eta_G (total seq effect)", "swing_time",
                  bootstrap_ll_diff(teT$y, pT, plogis(teT$eta), teT$game_pk))
 if (!SMOKE) {
-  for (cmp in list(c("models/memtests/fit_T3c_chasexy_swing.rds", "champion vs T3c full (adds platoon)"),
-                   c("models/memtests/fit_T1_diffvec_swing.rds", "champion vs T1 (adds T3c + platoon)"))) {
+  for (cmp in list(c("models/archive/memtests/fit_T3c_chasexy_swing.rds", "champion vs T3c full (adds platoon)"),
+                   c("models/archive/memtests/fit_T1_diffvec_swing.rds", "champion vs T1 (adds T3c + platoon)"))) {
     if (!file.exists(cmp[1])) next
     pC <- try(as.numeric(predict(readRDS(cmp[1]), teT, type = "response")), silent = TRUE)
     if (inherits(pC, "try-error")) next
