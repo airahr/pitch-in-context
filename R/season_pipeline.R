@@ -13,7 +13,7 @@ NON_PITCH_DESC <- c("automatic_strike", "automatic_ball", "swinging_pitchout")
 # (no ball thrown), so they are dropped and the previous pitch type recomputed.
 # cs_ump / ball_ump: the umpire's own call (in 2026, before an ABS overturn).
 load_season <- function(yr) {
-  f <- if (yr <= 2024) "data/processed/pitches.rds" else "data/processed/pitches_2025_2026.rds"
+  f <- if (yr <= 2022) "data/processed/pitches_2021_2022.rds" else if (yr <= 2024) "data/processed/pitches.rds" else "data/processed/pitches_2025_2026.rds"
   d <- readRDS(f)[game_year == yr]
   d <- setalloccol(d)
   cat(yr, ": dropping", d[description %in% NON_PITCH_DESC, .N], "non-pitch rows\n")
