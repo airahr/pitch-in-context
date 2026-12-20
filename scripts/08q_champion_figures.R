@@ -58,7 +58,7 @@ plot_tegrid <- function(g, main, xlab, ylab, lim = 10, demean = FALSE) {
   dx <- diff(xs[1:2]) / 2; dz <- diff(zs[1:2]) / 2
   image(xs, zs, pmax(pmin(z, lim), -lim), zlim = c(-lim, lim), col = pal, main = main,
         xlim = kx + c(-dx, dx) * 2, ylim = kz + c(-dz, dz) * 2, xlab = xlab, ylab = ylab)
-  contour(xs, zs, z, add = TRUE, levels = pretty(c(-lim, lim), 10), labcex = 0.7)
+  contour(xs, zs, z, add = TRUE, levels = seq(-lim, lim, by = 2), labcex = 0.8, lwd = 0.8)
 }
 
 XL <- "Distance at decision point (in)"; YL <- "Distance at plate (in)"
