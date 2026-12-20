@@ -1,6 +1,6 @@
 target,what,mse
-delta_run_exp,thin model,0.281037960993456
-delta_run_exp,train mean,0.282870382438049
-woba_value (실현),thin xwOBAcon model,0.328830399971818
-woba_value (실현),Savant xwOBAcon 그대로,0.183940098405402
-woba_value (실현),train mean,0.329635054788122
+delta_run_exp,thin model,0.276866256992687
+delta_run_exp,train mean,0.280050734242157
+woba_value (실현),thin xwOBAcon model,0.32427921173749
+woba_value (실현),오라클 상한(실제 타구 EV·LA를 본 Savant xwOBAcon),0.184392535978978
+woba_value (실현),train mean,0.328134590816238
