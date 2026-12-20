@@ -29,16 +29,16 @@ te_grid <- function(fit, dat, xv, zv, bv, p0, cx, cz, exclude_max = TRUE) {
   use <- dat[[bv]] == 1
   xd <- dat[[xv]][use]; zd <- dat[[zv]][use]
   if (exclude_max) { keep <- xd < max(dat[[xv]]) & zd < max(dat[[zv]]); xd <- xd[keep]; zd <- zd[keep] }
-  gx <- seq(floor(min(xd) / cx) * cx + cx / 2, max(xd), by = cx)
-  gz <- seq(floor(min(zd) / cz) * cz + cz / 2, max(zd), by = cz)
-  g <- CJ(gx = gx, gz = gz)
+  ix <- as.integer(floor(xd / cx + 1e-9)); iz <- as.integer(floor(zd / cz + 1e-9))
+  g <- CJ(ix = min(ix):max(ix), iz = min(iz):max(iz))
+  g[, `:=`(gx = ix * cx + cx / 2, gz = iz * cz + cz / 2)]
   nd <- data.frame(g$gx, g$gz, 1); names(nd) <- c(xv, zv, bv)
   X <- PredictMat(sm, nd)
   eff <- as.numeric(X %*% coef(fit)[sm$first.para:sm$last.para])
   g[, dp := 100 * (plogis(qlogis(p0) + eff) - p0)]
-  cnt <- data.table(gx = (floor(xd / cx)) * cx + cx / 2,
-                    gz = (floor(zd / cz)) * cz + cz / 2)[, .(n = .N), by = .(gx, gz)]
-  g[cnt, on = c("gx", "gz"), n := i.n]
+  cnt <- data.table(ix = ix, iz = iz)[, .(n = .N), by = .(ix, iz)]
+  g[cnt, on = c("ix", "iz"), n := i.n]
+  g[, c("ix", "iz") := NULL]
   g[is.na(n), n := 0L]
   g
 }

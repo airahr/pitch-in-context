@@ -30,7 +30,8 @@ seq_formula <- function(blocks = names(SEQ_TERMS), extra = NULL)
 #   eta_col: baseline score column of base_file used as the offset
 #   prep: optional function(d) run on the pitch table before features are taken
 #         (e.g. to add umpire memory or the pitch count); list its columns in extra_cols
-build_full_sequence_table <- function(tau, base_file, extra_cols = NULL, eta_col = "eta_F", prep = NULL) {
+build_full_sequence_table <- function(tau, base_file, extra_cols = NULL, eta_col = "eta_F", prep = NULL,
+                                      y_col = NULL) {
   d <- readRDS("data/processed/pitches.rds")
   d <- setalloccol(d)
   setorder(d, game_pk, at_bat_number, pitch_number)
@@ -40,7 +41,7 @@ build_full_sequence_table <- function(tau, base_file, extra_cols = NULL, eta_col
   extra <- c(mem_cols("nn"), mem_cols("pnn"), "times_faced", extra_cols)
   feat  <- d[, c(SEQ_KEY, extra), with = FALSE]
   rm(d); invisible(gc())
-  t <- build_sequence_table(tau, eta_col = eta_col, base_file = base_file)
+  t <- build_sequence_table(tau, eta_col = eta_col, base_file = base_file, y_col = y_col)
   t[feat, on = SEQ_KEY, (extra) := mget(paste0("i.", extra))]
   stopifnot(!anyNA(t[, c(mem_cols("nn"), mem_cols("pnn"), "times_faced"), with = FALSE]))
   t

@@ -24,11 +24,12 @@ score_table <- function(y, preds) {
 # Game-level bootstrap of the log-loss difference between two models
 # (a minus b; negative means a is better). Pitches in the same game are not
 # independent, so we resample games, not pitches.
-bootstrap_ll_diff <- function(y, p_a, p_b, game, B = 200, seed = 1) {
+bootstrap_ll_diff <- function(y, p_a, p_b, game, B = 200, seed = 1, cluster = NULL) {
   set.seed(seed)
   eps <- 1e-12
   ll <- function(p) -(y * log(pmin(pmax(p, eps), 1 - eps)) + (1 - y) * log(pmin(pmax(1 - p, eps), 1)))
-  dt <- data.table::data.table(game = game, d = ll(p_a) - ll(p_b))
+  if (is.null(cluster)) cluster <- game
+  dt <- data.table::data.table(game = cluster, d = ll(p_a) - ll(p_b))
   per_game <- dt[, .(s = sum(d), n = .N), by = game]
   stats <- replicate(B, {
     idx <- sample.int(nrow(per_game), replace = TRUE)

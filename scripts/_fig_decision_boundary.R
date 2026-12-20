@@ -62,7 +62,8 @@ MIN_N <- 150
 grid_rate <- function(sub) {
   g <- sub[x_in >= min(XB) & x_in <= max(XB) & zn >= min(ZB) & zn <= max(ZB),
            .(r = mean(y), n = .N),
-           by = .(xb = cut(x_in, XB, labels = FALSE), zb = cut(zn, ZB, labels = FALSE))]
+           by = .(xb = cut(x_in, XB, labels = FALSE, include.lowest = TRUE),
+                  zb = cut(zn, ZB, labels = FALSE, include.lowest = TRUE))]
   M <- matrix(NA_real_, length(XB) - 1, length(ZB) - 1)
   M[cbind(g$xb, g$zb)] <- fifelse(g$n >= MIN_N, g$r, NA_real_)
   # 등고선용으로 빈 칸을 이웃 평균으로 한 번 메운다(지도 색에는 안 쓴다)

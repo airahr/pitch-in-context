@@ -29,6 +29,7 @@ dir.create("models/decision_point", showWarnings = FALSE, recursive = TRUE)
 
 form_F <- swing_formulas()$F
 f_terms <- attr(terms(form_F), "term.labels")
+stopifnot("reformulate would drop the offset" = is.null(attr(terms(form_F), "offset")))
 form_C <- reformulate(f_terms[!startsWith(f_terms, "ti(")], response = "y")
 
 Ds <- seq(17.5, 40, by = 2.5)
@@ -80,7 +81,7 @@ for (yr in SEASONS) {
   ms <- season_table(dd, yr, "swing", tau = 0.25)
   rm(dd); invisible(gc())
   ms <- ms[!is.na(t_plate) & !is.na(vy0) & !is.na(ay)]
-  if (SMOKE) { set.seed(1); ms <- ms[game_pk %in% sample(unique(game_pk), 300)] }
+  if (SMOKE) { set.seed(1); ms <- ms[game_pk %in% sample(unique(game_pk), min(300, uniqueN(game_pk)))] }
   hs <- ms[split == "test", .(game_pk, batter, y, release_speed)]
   for (k in seq_along(Ds_B)) {
     kk <- sprintf("d_%.2f", Ds_B[k])

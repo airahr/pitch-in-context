@@ -5,6 +5,7 @@ arm <- function(x, p_throws) fifelse(p_throws == "R", -x, x)
 # Adds split labels: 2024 = test; 20% of 2023 games = valid; rest = train.
 # in_sel marks a random half of the training games, used for fast selection.
 add_splits <- function(m, seed = 2023, valid_share = 0.2, sel_share = 0.5) {
+  stopifnot("add_splits expects 2023/2024 data only" = all(m$game_year %in% c(2023, 2024)))
   set.seed(seed)
   g23     <- unique(m[game_year == 2023, game_pk])
   valid_g <- sample(g23, round(valid_share * length(g23)))

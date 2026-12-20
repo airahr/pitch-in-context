@@ -160,7 +160,7 @@ if (file.exists(TAB_T)) { tst <- readRDS(TAB_T) } else {
   add_t3c_coords(tst)
   saveRDS(tst, TAB_T)
 }
-if (SMOKE) { set.seed(1); tst <- tst[game_pk %in% sample(unique(game_pk), 300)] }
+if (SMOKE) { set.seed(1); tst <- tst[game_pk %in% sample(unique(game_pk), min(300, uniqueN(game_pk)))] }
 
 ## ---- Part 2b: swing table, DIST stack (row-wise tau at 28.75 ft) ------------
 
@@ -170,7 +170,7 @@ if (file.exists(TAB_D)) { tsd <- readRDS(TAB_D) } else {
   d <- readRDS("data/processed/pitches.rds")
   d <- setalloccol(d)
   setorder(d, game_pk, at_bat_number, pitch_number)
-  if (SMOKE) { set.seed(1); d <- d[game_pk %in% sample(unique(game_pk), 300)] }
+  if (SMOKE) { set.seed(1); d <- d[game_pk %in% sample(unique(game_pk), min(300, uniqueN(game_pk)))] }
   d[, tau_row := pmax(t_plate - time_to_y(PLATE_PLANES[["front"]] + D_FT, vy0, ay), 0)]
   d[is.na(tau_row), tau_row := tau_seq]
   cat("row-wise tau: median", round(median(d$tau_row), 4), "IQR",
@@ -215,7 +215,7 @@ if (file.exists(TAB_D)) { tsd <- readRDS(TAB_D) } else {
   tsd <- merge(base, feat, by = KEY)
   if (!SMOKE) stopifnot(nrow(tsd) == nrow(base))
   rm(base, feat); invisible(gc())
-  tsd[, two_strikes := factor(strikes == 2, labels = c("lt2", "two"))]
+  tsd[, two_strikes := factor(fifelse(strikes == 2, "two", "lt2"), levels = c("lt2", "two"))]
   tsd[, eta := eta_G]
   tsd[, hand_group := paste(stand, p_throws, sep = "_")]
   stopifnot(!anyNA(tsd[, c(mem_cols("nn"), mem_cols("pnn"), "times_faced"), with = FALSE]))
@@ -238,7 +238,7 @@ TAB_W <- paste0("models/champion/tab_whiff", sfx, ".rds")
 if (file.exists(TAB_W)) { tw <- readRDS(TAB_W) } else {
   cat("\n==== Part 2c: whiff table (new y) ====\n")
   tw <- build_full_sequence_table(tau_seq, WHIFF_BPT, extra_cols = VEC4,
-                                  eta_col = "eta_G")
+                                  eta_col = "eta_G", y_col = "is_whiff")
   clamp_seq_distances(tw)
   clamp_vectors(tw, VEC4)
   add_dd(tw, "swung")

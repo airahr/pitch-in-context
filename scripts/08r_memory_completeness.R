@@ -105,7 +105,7 @@ if (file.exists(TAB_S)) { ts <- readRDS(TAB_S) } else {
   d <- setalloccol(d)
   setorder(d, game_pk, at_bat_number, pitch_number)
   if (SMOKE) {
-    set.seed(1); gs <- sample(unique(ts$game_pk), 300)
+    set.seed(1); gs <- sample(unique(ts$game_pk), min(300, length(unique(ts$game_pk))))
     ts <- ts[game_pk %in% gs]; d <- d[game_pk %in% gs]
   }
   d[, tau_row := pmax(t_plate - time_to_y(PLATE_PLANES[["front"]] + D_FT, vy0, ay), 0)]
@@ -155,7 +155,7 @@ if (file.exists(TAB_W)) { tw <- readRDS(TAB_W) } else {
   tw <- build_full_sequence_table(tau_seq, WHIFF_BPT,
           extra_cols = c(VEC4, VEC_BC, PNNV,
                          "plate_x", "plate_z", "sz_bot", "sz_top", "stand"),
-          eta_col = "eta_G")
+          eta_col = "eta_G", y_col = "is_whiff")
   if (SMOKE) { set.seed(1); tw <- tw[game_pk %in% sample(unique(game_pk), min(300, uniqueN(game_pk)))] }
   clamp_seq_distances(tw)
   clamp_vectors(tw, c(VEC4, VEC_BC, PNNV))

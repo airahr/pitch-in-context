@@ -1,0 +1,6 @@
+target,what,mse
+delta_run_exp,thin model,0.281037960993456
+delta_run_exp,train mean,0.282870382438049
+woba_value (실현),thin xwOBAcon model,0.328830399971818
+woba_value (실현),Savant xwOBAcon 그대로,0.183940098405402
+woba_value (실현),train mean,0.329635054788122

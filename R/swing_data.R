@@ -17,12 +17,13 @@ prepare_swing_data <- function(d, rare_min = 2000, stage = c("swing", "whiff", "
   m[, pfx_x_arm := fifelse(p_throws == "R", -pfx_x, pfx_x)]
   m[, same_side := factor(p_throws == stand)]
   m[, stand := factor(stand)]
-  m[, two_strikes := factor(strikes == 2, labels = c("lt2", "two"))]
+  m[, two_strikes := factor(fifelse(strikes == 2, "two", "lt2"), levels = c("lt2", "two"))]
   m[, loc_group := interaction(stand, two_strikes, drop = TRUE)]
 
   m[, pitch_type_raw := pitch_type]
   m[is.na(pitch_type) | pitch_type == "", pitch_type := "UN"]
   pt_counts <- m[game_year == ref_year, .N, by = pitch_type]
+  stopifnot("ref_year not present in data" = nrow(pt_counts) > 0)
   rare <- pt_counts[N < rare_min, pitch_type]
   m[pitch_type %in% rare | !pitch_type %in% pt_counts$pitch_type, pitch_type := "OTHER"]
   m[, pitch_type := factor(pitch_type)]

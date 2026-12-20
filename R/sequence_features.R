@@ -26,18 +26,25 @@ add_prev_outcome <- function(d) {
 # Builds the swing-stage table used by the offset scripts (03c on):
 # baseline score + all sequence features, one row per modelled pitch.
 build_sequence_table <- function(tau, eta_col = "eta_F",
-                                 base_file = "data/processed/swing_baseline_v3_eta.rds") {
+                                 base_file = "data/processed/swing_baseline_v3_eta.rds",
+                                 y_col = NULL) {
   d <- readRDS("data/processed/pitches.rds")
   d[, surprisal := compute_surprisal(d, alpha = c(a1 = 20, a2 = 20, a3 = 20), cap = 8)]
   add_prev_relation(d, tau)
   add_prev_outcome(d)
   key  <- c("game_pk", "at_bat_number", "pitch_number")
   feat <- c("strikes", "surprisal", "has_prev", "same_type", "dvelo", "tunnel_in", "platesep_in",
-            "prev_out", paste0("prev_", PREV_OUTS))
+            "prev_out", paste0("prev_", PREV_OUTS), y_col)
   base <- readRDS(base_file)
   m <- merge(base, d[, c(key, feat), with = FALSE], by = key)
   stopifnot(nrow(m) == nrow(base))
-  m[, two_strikes := factor(strikes == 2, labels = c("lt2", "two"))]
+  if (!is.null(y_col)) {
+    bad <- m[y != as.integer(get(y_col)), .N]
+    if (bad > 0) stop(base_file, ": ", bad, " rows with y != pitches$", y_col,
+                      " (stale base_file; rebuild the eta file)")
+    m[, (y_col) := NULL]
+  }
+  m[, two_strikes := factor(fifelse(strikes == 2, "two", "lt2"), levels = c("lt2", "two"))]
   m[, eta := get(eta_col)]
   m
 }
@@ -120,6 +127,7 @@ add_zone_radius <- function(d) {
 add_prev_relation <- function(d, tau) {
   pos <- decision_position(d, tau)
   d[, `:=`(x_dec = pos$x, z_dec = pos$z)]
+  setattr(d, "x_dec_tau", tau)
   add_zone_radius(d)
   d[, `:=`(
     p_rc    = shift(rc),
@@ -156,9 +164,10 @@ add_prev_relation <- function(d, tau) {
 #                 taken for a called strike, as 0/1 indicators (0 when has_l = 0)
 # Outcomes are grouped into three, because pitches further back are rarer.
 add_lag_relation <- function(d, tau, l) {
-  if (!"x_dec" %in% names(d)) {
+  if (!"x_dec" %in% names(d) || !isTRUE(all.equal(attr(d, "x_dec_tau"), tau))) {
     pos <- decision_position(d, tau)
     d[, `:=`(x_dec = pos$x, z_dec = pos$z)]
+    setattr(d, "x_dec_tau", tau)
   }
   d[, .out := fcase(is_bunt, "other", is_whiff | is_foul, "swung", is_ball, "ball",
                     is_called_strike, "cstr", default = "other")]
@@ -209,9 +218,12 @@ lag_surface_grid <- function(fit, data, p0, xvar, yvar, ind, all_inds, min_n = 2
 #   nn_sep_<o>    its distance to pitch t at the plate (in)
 #   nn_back_<o>   how many pitches back it was (0 when has_nn_<o> = 0)
 add_nearest_memory <- function(d, tau) {
-  if (!"x_dec" %in% names(d)) {
+  old <- grep("^(has_nn|nn_(tun|sep|back|dc|dxp|dzp|dxd|dzd))_(swung|ball|cstr)$", names(d), value = TRUE)
+  if (length(old)) d[, (old) := NULL]
+  if (!"x_dec" %in% names(d) || !isTRUE(all.equal(attr(d, "x_dec_tau"), tau))) {
     pos <- decision_position(d, tau)
     d[, `:=`(x_dec = pos$x, z_dec = pos$z)]
+    setattr(d, "x_dec_tau", tau)
   }
   d[, .out := fcase(is_bunt, "other", is_whiff | is_foul, "swung", is_ball, "ball",
                     is_called_strike, "cstr", default = "other")]
@@ -266,9 +278,12 @@ add_nearest_memory <- function(d, tau) {
 #   has_pnn_<o>, pnn_tun_<o>, pnn_sep_<o>  (same definitions as add_nearest_memory)
 # Also adds times_faced = 1, 2, 3+ (this batter vs this pitcher in this game).
 add_prev_pa_memory <- function(d, tau) {
-  if (!"x_dec" %in% names(d)) {
+  old <- grep("^(has_pnn|pnn_(tun|sep|dc|dxp|dzp|dxd|dzd))_(swung|ball|cstr)$", names(d), value = TRUE)
+  if (length(old)) d[, (old) := NULL]
+  if (!"x_dec" %in% names(d) || !isTRUE(all.equal(attr(d, "x_dec_tau"), tau))) {
     pos <- decision_position(d, tau)
     d[, `:=`(x_dec = pos$x, z_dec = pos$z)]
+    setattr(d, "x_dec_tau", tau)
   }
   d[, .out := fcase(is_bunt, "other", is_whiff | is_foul, "swung", is_ball, "ball",
                     is_called_strike, "cstr", default = "other")]
@@ -324,9 +339,12 @@ add_prev_pa_memory <- function(d, tau) {
 # If the same-game effect is in-game learning, this should be much weaker; if it
 # reflects how this pitcher pitches this batter in general, it should be similar.
 add_cross_game_memory <- function(d, tau) {
-  if (!"x_dec" %in% names(d)) {
+  old <- grep("^(has_xnn|xnn_(tun|sep))_(swung|ball|cstr)$|^days_since_meeting$", names(d), value = TRUE)
+  if (length(old)) d[, (old) := NULL]
+  if (!"x_dec" %in% names(d) || !isTRUE(all.equal(attr(d, "x_dec_tau"), tau))) {
     pos <- decision_position(d, tau)
     d[, `:=`(x_dec = pos$x, z_dec = pos$z)]
+    setattr(d, "x_dec_tau", tau)
   }
   d[, .out := fcase(is_bunt, "other", is_whiff | is_foul, "swung", is_ball, "ball",
                     is_called_strike, "cstr", default = "other")]
@@ -377,9 +395,12 @@ add_cross_game_memory <- function(d, tau) {
 #   cs_col, ball_col: logical columns marking the umpire's call (in 2026 the
 #   original call, before any ABS challenge)
 add_umpire_memory <- function(d, tau, chunk = 150, cs_col = "is_called_strike", ball_col = "is_ball") {
-  if (!"x_dec" %in% names(d)) {
+  old <- grep("^(has_unn|unn_(tun|sep))_(ball|cstr)$", names(d), value = TRUE)
+  if (length(old)) d[, (old) := NULL]
+  if (!"x_dec" %in% names(d) || !isTRUE(all.equal(attr(d, "x_dec_tau"), tau))) {
     pos <- decision_position(d, tau)
     d[, `:=`(x_dec = pos$x, z_dec = pos$z)]
+    setattr(d, "x_dec_tau", tau)
   }
   cur <- d[has_physics == TRUE, .(game_pk, stand, batter, ab = at_bat_number, pn = pitch_number,
                                   xd = x_dec, zd = z_dec, px = plate_x, pz = plate_z)]

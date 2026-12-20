@@ -58,7 +58,7 @@ bpt_refit <- function(stage, base_file, out_file) {
   stopifnot(nrow(t) == nrow(base))
   rm(m, base); invisible(gc())
   setnames(t, "eta_B", "eta")
-  if (SMOKE) { set.seed(1); t <- t[game_pk %in% sample(unique(game_pk), 300)] }
+  if (SMOKE) { set.seed(1); t <- t[game_pk %in% sample(unique(game_pk), min(300, uniqueN(game_pk)))] }
   t[, batter_f := factor(batter)]
   t[, batter_pt := factor(paste(batter, pitch_type, sep = "_"))]
   t[, pitch_type := factor(pitch_type)]
@@ -168,7 +168,7 @@ SPEC25 <- list(
                     coefs = paste0("models/champion/bpt_coefs_whiff", sfx, ".rds")))
 
 d25_full <- load_season(2025)
-if (SMOKE) { set.seed(1); d25_full <- d25_full[game_pk %in% sample(unique(game_pk), 300)] }
+if (SMOKE) { set.seed(1); d25_full <- d25_full[game_pk %in% sample(unique(game_pk), min(300, uniqueN(game_pk)))] }
 
 for (nm in names(SPEC25)) {
   if (file.exists(ETA25[[nm]])) { cat("Part 1", nm, ": cached\n"); next }
@@ -240,7 +240,7 @@ build25 <- function(d, tau_vec, spine, zc) {
   rm(d); invisible(gc())
   t <- merge(spine, feat, by = KEY)
   stopifnot(nrow(t) == nrow(spine))
-  t[, two_strikes := factor(strikes == 2, labels = c("lt2", "two"))]
+  t[, two_strikes := factor(fifelse(strikes == 2, "two", "lt2"), levels = c("lt2", "two"))]
   t[, eta := eta_G]
   if (zc) t[, hand_group := paste(stand, p_throws, sep = "_")]
   stopifnot(!anyNA(t[, c(mem_cols("nn"), mem_cols("pnn"), "times_faced"), with = FALSE]))

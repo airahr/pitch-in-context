@@ -17,7 +17,7 @@ m <- d[pa_complete == TRUE & has_physics == TRUE & is_bunt == FALSE &
 m[, pfx_x_arm := fifelse(p_throws == "R", -pfx_x, pfx_x)]
 m[, same_side := factor(p_throws == stand)]
 m[, stand := factor(stand)]
-m[, two_strikes := factor(strikes == 2, labels = c("lt2", "two"))]
+m[, two_strikes := factor(fifelse(strikes == 2, "two", "lt2"), levels = c("lt2", "two"))]
 m[, loc_group := interaction(stand, two_strikes, drop = TRUE)]
 m[is.na(pitch_type) | pitch_type == "", pitch_type := "UN"]
 pt_counts <- m[game_year == 2023, .N, by = pitch_type]
