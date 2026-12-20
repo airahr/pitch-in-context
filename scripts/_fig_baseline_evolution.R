@@ -75,7 +75,7 @@ cat("champion matched:", sub[, mean(!is.na(p_champ))], "\n")
 rm(champ, tab, tt); invisible(gc())
 
 # ---- binning ----------------------------------------------------------------
-sub[, `:=`(xi = 12 * plate_x, zi = 12 * plate_z)]
+sub[, `:=`(xi = -12 * plate_x, zi = 12 * plate_z)]
 B <- 3
 sub[, `:=`(bx = B * floor(xi / B) + B / 2, bz = B * floor(zi / B) + B / 2)]
 cols <- c("p_const", "p_count", "p_A", "p_F", "p_champ")
@@ -94,7 +94,7 @@ draw <- function(val, main) {
   z <- matrix(NA_real_, length(xs), length(zs))
   z[cbind(match(g$bx, xs), match(g$bz, zs))] <- pmin(pmax(g[[val]], 0), 100)
   image(xs, zs, z, col = palA, zlim = c(0, 100),
-        xlab = "plate x (in, + = 우타자 바깥)", ylab = "plate z (in)", main = main)
+        xlab = "plate x (in, 투수 시점: 오른쪽 = 우타자 몸쪽)", ylab = "plate z (in)", main = main)
   contour(xs, zs, z, add = TRUE, levels = seq(10, 90, 10), labcex = .8, lwd = .8)
   rect(-8.5, szb, 8.5, szt, border = "grey20", lwd = 1.6, lty = 2)
 }
