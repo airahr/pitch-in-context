@@ -274,20 +274,27 @@ add_prev_pa_memory <- function(d, tau) {
                     is_called_strike, "cstr", default = "other")]
   add_zone_radius(d)
   cur <- d[has_physics == TRUE, .(game_pk, pitcher, batter, ab = at_bat_number, pn = pitch_number,
-                                  xd = x_dec, zd = z_dec, px = plate_x, pz = plate_z, crc = rc)]
+                                  xd = x_dec, zd = z_dec, px = plate_x, pz = plate_z, crc = rc, st = stand)]
   prv <- d[has_physics == TRUE & .out != "other",
            .(game_pk, pitcher, batter, pab = at_bat_number, pxd = x_dec, pzd = z_dec,
              ppx = plate_x, ppz = plate_z, prc = rc, out = .out)]
+  # vector components mirror add_nearest_memory: current - remembered, x mirrored
+  # so positive = toward the batter (inside), inches
   pr <- prv[cur, on = .(game_pk, pitcher, batter, pab < ab), nomatch = 0L, allow.cartesian = TRUE,
             .(game_pk, ab = i.ab, pn = i.pn, out,
               tun = 12 * sqrt((i.xd - x.pxd)^2 + (i.zd - x.pzd)^2),
               sep = 12 * sqrt((i.px - x.ppx)^2 + (i.pz - x.ppz)^2),
-              dc  = i.crc - x.prc)]
+              dc  = i.crc - x.prc,
+              dxp = 12 * (i.px - x.ppx) * fifelse(i.st == "L", 1, -1),
+              dzp = 12 * (i.pz - x.ppz),
+              dxd = 12 * (i.xd - x.pxd) * fifelse(i.st == "L", 1, -1),
+              dzd = 12 * (i.zd - x.pzd))]
   pr[, dist := sqrt(tun^2 + sep^2)]
   nn <- pr[pr[, .I[which.min(dist)], by = .(game_pk, ab, pn, out)]$V1]
-  w  <- dcast(nn, game_pk + ab + pn ~ out, value.var = c("tun", "sep", "dc"))
+  PV <- c("tun", "sep", "dc", "dxp", "dzp", "dxd", "dzd")
+  w  <- dcast(nn, game_pk + ab + pn ~ out, value.var = PV)
   for (o in c("swung", "ball", "cstr")) {
-    for (v in c("tun", "sep", "dc")) {
+    for (v in PV) {
       col <- paste0(v, "_", o)
       if (!col %in% names(w)) w[, (col) := NA_real_]
       setnames(w, col, paste0("pnn_", col))
@@ -302,7 +309,8 @@ add_prev_pa_memory <- function(d, tau) {
       med <- median(d[get(h) == 1, get(v)])
       d[get(h) == 0 | is.na(get(v)), (v) := med]
     }
-    d[get(h) == 0 | is.na(get(paste0("pnn_dc_", o))), (paste0("pnn_dc_", o)) := 0]
+    for (v in paste0("pnn_", c("dc", "dxp", "dzp", "dxd", "dzd"), "_", o))
+      d[get(h) == 0 | is.na(get(v)), (v) := 0]
   }
   d[, times_faced := factor(pmin(pa_in_game_pair, 3L), levels = 1:3, labels = c("1", "2", "3+"))]
   d[, .out := NULL]
