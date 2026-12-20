@@ -37,7 +37,6 @@ mf <- list(
   c("08r_A_taken_vectors_swing",  "models/memfull/fit_swing_A_taken_vectors.rds",  "models/champion/fit_swing_dist.rds", "models/memfull/tab_swing.rds"),
   c("08r_B_swungz_location_swing","models/memfull/fit_swing_B_swungz_location.rds","models/champion/fit_swing_dist.rds", "models/memfull/tab_swing.rds"),
   c("08r_C_pnn_vectors_swing",    "models/memfull/fit_swing_C_pnn_vectors.rds",    "models/champion/fit_swing_dist.rds", "models/memfull/tab_swing.rds"),
-  c("08r_D_quad_platoon_swing",   "models/memfull/fit_swing_D_quad_platoon.rds",   "models/champion/fit_swing_dist.rds", "models/memfull/tab_swing.rds"),
   c("08r_combined_swing",         "models/memfull/fit_swing_combined.rds",         "models/champion/fit_swing_dist.rds", "models/memfull/tab_swing.rds"),
   c("08r_A_taken_vectors_whiff",  "models/memfull/fit_whiff_A_taken_vectors.rds",  "models/champion/fit_whiff.rds",      "models/memfull/tab_whiff.rds"),
   c("08r_B_swung_location_whiff", "models/memfull/fit_whiff_B_swung_location.rds", "models/champion/fit_whiff.rds",      "models/memfull/tab_whiff.rds"),
@@ -99,6 +98,7 @@ ids <- readRDS("data/processed/pitches.rds")[, .(game_pk, at_bat_number, pitch_n
 res <- list()
 for (r in REG) {
   name <- r[[1]]
+  ok <- TRUE
   pf <- paste0("models/audit_ci/pred_", name, sfx, ".rds")
   if (file.exists(pf)) { pd <- readRDS(pf) } else {
     if (!all(file.exists(c(r[[2]], r[[3]], r[[4]])))) { cat("skip (파일 없음):", name, "\n"); next }
@@ -108,14 +108,19 @@ for (r in REG) {
     te <- t[split == "test"]
     rm(t); invisible(gc())
     if (SMOKE) { set.seed(1); te <- te[game_pk %in% sample(unique(game_pk), min(200, uniqueN(game_pk)))] }
-    fa <- readRDS(r[[2]]); p_new <- as.numeric(predict(fa, te, type = "response")); rm(fa); invisible(gc())
+    fa <- readRDS(r[[2]])
+    p_new <- tryCatch(as.numeric(predict(fa, te, type = "response")), error = function(e) { cat("skip(예측 실패):", name, conditionMessage(e), "\n"); NULL })
+    rm(fa); invisible(gc())
+    if (is.null(p_new)) { ok <- FALSE } else {
     fb <- readRDS(r[[3]]); p_old <- as.numeric(predict(fb, te, type = "response")); rm(fb); invisible(gc())
     pd <- te[, .(game_pk, at_bat_number, pitch_number, y)]
     pd[, d := ll(y, p_new) - ll(y, p_old)]
     pd <- merge(pd, ids, by = c("game_pk", "at_bat_number", "pitch_number"))
     saveRDS(pd, pf)
+    }
     rm(te); invisible(gc())
   }
+  if (!ok) next
   est <- mean(pd$d)
   cg <- cluster_ci(pd$d, pd$game_pk)
   cb <- cluster_ci(pd$d, pd$batter)
