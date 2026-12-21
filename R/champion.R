@@ -1,5 +1,6 @@
 # champion.R
-# The frozen sequence model, in one place (frozen 2026-12-20 after 11b).
+# The frozen sequence model, in one place (frozen 2026-12-20 after 11b;
+# baseline and coefficients replaced by the repaired stack r2 on 2026-12-21).
 #
 # Everything that defines the champion lives here: the decision plane, the
 # memory classes, the feature build, the clamp protocol, the formula and the
@@ -39,13 +40,34 @@ CHAMPION <- list(
   nn_vec        = list(swing = c("ball", "cstr"), whiff = c("ball", "cstr")),
   # same-PA vector surfaces without the difference surface (whiff: dropped in 11b)
   nn_vec_nodd   = list(swing = character(), whiff = "swung"),
-  spine         = c(swing = "data/processed/swing_baseline_dist_bpt_eta.rds",
-                    whiff = "data/processed/whiff_baseline_dist_bpt_eta.rds"),
-  fit           = c(swing = "models/champion/fit_swing_final.rds",
-                    whiff = "models/champion/fit_whiff_final.rds"),
+  # standard stack since 2026-12-21: baseline repaired twice (13a, 13c), champion
+  # refitted on it with the same formula (13d). 2023-24 spine carries eta_G.
+  spine         = c(swing = "data/processed/swing_baseline_repair2_eta.rds",
+                    whiff = "data/processed/whiff_baseline_repair2_eta.rds"),
+  fit           = c(swing = "models/champion/fit_swing_r2.rds",
+                    whiff = "models/champion/fit_whiff_r2.rds"),
+  # model tables with eta_G and eta_champ already attached (2023-24, 2025)
+  tab           = c(swing = "models/champion/final_tab_swing_r2.rds",
+                    whiff = "models/champion/final_tab_whiff_r2.rds"),
+  tab25         = c(swing = "models/champion/final_tab25_swing_r2.rds",
+                    whiff = "models/champion/final_tab25_whiff_r2.rds"),
   bounds        = c(swing = "models/champion/final_bounds_swing.rds",
                     whiff = "models/champion/final_bounds_whiff.rds")
 )
+
+# The stack frozen on 2026-12-20 (F + batter layer, no repair). Kept so that
+# 12a / 13b / 09a, which document that stack, still reproduce their numbers.
+# The formula, features and clamp bounds are the same in both stacks; only the
+# baseline offset and the fitted coefficients differ.
+CHAMPION_V0 <- list(
+  spine = c(swing = "data/processed/swing_baseline_dist_bpt_eta.rds",
+            whiff = "data/processed/whiff_baseline_dist_bpt_eta.rds"),
+  fit   = c(swing = "models/champion/fit_swing_final.rds",
+            whiff = "models/champion/fit_whiff_final.rds"),
+  tab   = c(swing = "models/champion/final_tab_swing.rds",
+            whiff = "models/champion/final_tab_whiff.rds"),
+  tab25 = c(swing = "models/champion/final_tab25_swing.rds",
+            whiff = "models/champion/final_tab25_whiff.rds"))
 
 VEC4 <- c("dxp", "dzp", "dxd", "dzd")
 
@@ -184,7 +206,8 @@ champion_terms <- function(stage) {
 champion_formula <- function(stage)
   as.formula(paste("y ~ 1 + offset(eta) +", paste(champion_terms(stage), collapse = " + ")))
 
-champion_fit <- function(stage) readRDS(CHAMPION$fit[[stage]])
+champion_fit <- function(stage, version = c("r2", "v0"))
+  readRDS((if (match.arg(version) == "v0") CHAMPION_V0 else CHAMPION)$fit[[stage]])
 
 # P(y = 1) under the frozen champion for a champion_table().
 champion_predict <- function(tab, stage, fit = champion_fit(stage))

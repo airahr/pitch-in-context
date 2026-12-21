@@ -52,7 +52,7 @@ d25   <- load_season(2025)
 
 for (stage in c("swing", "whiff")) {
   cat("\n====", stage, "====\n")
-  fit  <- champion_fit(stage)
+  fit  <- champion_fit(stage, "v0")
   vars <- setdiff(all.vars(formula(fit)), "y")
   a <- sort(gsub(" ", "", attr(terms(formula(fit)), "term.labels")))
   b <- sort(gsub(" ", "", attr(terms(champion_formula(stage)), "term.labels")))
@@ -60,7 +60,7 @@ for (stage in c("swing", "whiff")) {
 
   # 2023-24: rebuild, estimate bounds, compare with the cached table
   feat <- champion_features(copy(d2324), stage)
-  tab  <- champion_table(feat, readRDS(CHAMPION$spine[[stage]]), stage)
+  tab  <- champion_table(feat, readRDS(CHAMPION_V0$spine[[stage]]), stage)
   rm(feat); invisible(gc())
   saveRDS(attr(tab, "bounds"), CHAMPION$bounds[[stage]])
   old <- readRDS(OLD[[stage]])

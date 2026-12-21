@@ -31,7 +31,7 @@ for (stage in c("whiff", "swing")) {
   cat("\n====", stage, "====\n")
   t <- readRDS(sprintf("models/champion/final_tab_%s.rds", stage))
   new <- readRDS(sprintf("data/processed/%s_baseline_repair_eta%s.rds", stage, sfx))
-  t[, eta_champ_old := as.numeric(predict(champion_fit(stage), t, type = "link"))]
+  t[, eta_champ_old := as.numeric(predict(champion_fit(stage, "v0"), t, type = "link"))]
   t[, eta_G_old := eta_G]
   t <- merge(t[, !c("eta_G", "eta_B"), with = FALSE], new[, c(KEY, "eta_G"), with = FALSE], by = KEY)
   if (!SMOKE) stopifnot(nrow(t) == nrow(new))
@@ -61,7 +61,7 @@ for (stage in c("whiff", "swing")) {
   cmp("NEW STACK vs OLD STACK", te$eta_champ, te$eta_champ_old)
   cat(sprintf("[%s] 2024 log loss: old stack %.6f | new stack %.6f\n", stage,
               mean(llv(te$y, te$eta_champ_old)), mean(llv(te$y, te$eta_champ))))
-  s0 <- summary(champion_fit(stage))$s.table; s1 <- summary(fit)$s.table
+  s0 <- summary(champion_fit(stage, "v0"))$s.table; s1 <- summary(fit)$s.table
   chi <- data.table(term = rownames(s1), chi_old = round(s0[rownames(s1), "Chi.sq"], 1), chi_new = round(s1[, "Chi.sq"], 1))
   chi[, ratio := round(chi_new / chi_old, 2)]
   cat("terms whose chi-sq moved most (new / old):\n"); print(chi[chi_old > 30][order(ratio)][c(1:8, (.N - 3):.N)])

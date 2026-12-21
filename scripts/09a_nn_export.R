@@ -45,7 +45,7 @@ rm(d, tok); invisible(gc())
 
 for (stage in c("swing", "whiff")) {
   t <- readRDS(sprintf("models/champion/final_tab_%s.rds", stage))
-  t[, eta_champ := as.numeric(predict(champion_fit(stage), t, type = "link"))]
+  t[, eta_champ := as.numeric(predict(champion_fit(stage, "v0"), t, type = "link"))]
   out <- merge(t[, c(KEY, "split", "y", "eta_G", "eta_champ"), with = FALSE], ids, by = KEY)
   stopifnot(nrow(out) == nrow(t))
   te <- out[split == "test"]
