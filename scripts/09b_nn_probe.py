@@ -32,6 +32,12 @@
 #   pa    only pitches of the current plate appearance
 #   prev  only pitches of earlier plate appearances
 #
+# PHASE=placebo: is the missed information this batter's own experience, or
+# just context about the pitcher today? History = "other": the last L pitches
+# the same pitcher threw in this game to OTHER batters before this plate
+# appearance. This batter never faced them, so whatever they add is pitcher
+# context (arsenal, form, plan), not pitch-to-pitch memory.
+#
 # PHASE=situ: does the game situation matter? No history; the current pitch
 # plus outs / runners / score+inning (each alone, then all), on both offsets.
 # Judged against the no-history run without situation; a second seed of that
@@ -46,6 +52,7 @@ import numpy as np, pandas as pd, torch, torch.nn as nn
 SMOKE = bool(os.environ.get("SMOKE"))
 DECOMP = os.environ.get("PHASE") == "decomp"
 SITU = os.environ.get("PHASE") == "situ"
+PLACEBO = os.environ.get("PHASE") == "placebo"
 SITU_SETS = {"outs": [0], "runners": [1, 2, 3], "score": [4, 5, 6], "situ": [0, 1, 2, 3, 4, 5, 6]}
 STACK = os.environ.get("STACK", "")        # "r1" = repaired baseline + refit champion (13a/13b)
 SFX = ("_" + STACK if STACK else "") + ("_smoke" if SMOKE else "")
@@ -55,7 +62,7 @@ PATIENCE = 2
 BATCH = 4096
 DEV = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 os.makedirs("models/nn_probe", exist_ok=True)
-OUT = f"output/tables/nn_probe{'_decomp' if DECOMP else '_situ' if SITU else ''}{SFX}.csv"
+OUT = f"output/tables/nn_probe{'_decomp' if DECOMP else '_situ' if SITU else '_placebo' if PLACEBO else ''}{SFX}.csv"
 D = "data/processed/nn_probe" + ("_" + STACK if STACK else "") + "/"
 KEY = ["game_pk", "at_bat_number", "pitch_number"]
 print("device", DEV, "| smoke", SMOKE, flush=True)
@@ -84,6 +91,19 @@ T_situ = torch.tensor(np.column_stack([tok.outs / 2, tok.on1, tok.on2, tok.on3,
                                        tok.bottom]).astype(np.float32), device=DEV)
 N_TYPE = int(tok.ptype.max()) + 1
 BACK = torch.arange(L, 0, -1, device=DEV)            # L .. 1 pitches back
+T_oth = None
+if PLACEBO:      # per plate appearance: last L pitches of this pitcher, this game, to other batters, earlier PAs
+    oth = np.full((len(tok), L), -1, dtype=np.int32)
+    st = tok.sort_values(["game_pk", "pitcher", "at_bat_number", "pitch_number"])
+    for _, g in st.groupby(["game_pk", "pitcher"], sort=False):
+        ab = g.at_bat_number.to_numpy(); bt = g.batter.to_numpy(); ps = g.pos.to_numpy()
+        for a in np.unique(ab):
+            cur = ab == a
+            cand = ps[(ab < a) & (bt != bt[cur][0])][-L:]
+            if len(cand):
+                oth[ps[cur], L - len(cand):] = cand
+    T_oth = torch.tensor(oth, dtype=torch.long, device=DEV)
+    print("placebo history: share of pitches with any", round(float((oth[:, -1] >= 0).mean()), 3), flush=True)
 
 
 class Probe(nn.Module):
@@ -112,6 +132,8 @@ class Probe(nn.Module):
             return self.head(c).squeeze(1)
         idx = pos[:, None] - BACK[None, :]
         mask = (idx >= T_grp[pos][:, None]).float()
+        if self.hist == "other":
+            idx = T_oth[pos]; mask = (idx >= 0).float()
         idx = idx.clamp(min=0)
         same_pa = (T_ab[idx] == T_ab[pos][:, None]).float()
         if self.hist == "pa":
@@ -198,6 +220,7 @@ for stage in ["swing", "whiff"]:
         "B": dict(tr=tg.game_pk.isin(h1[len(es):]), va=tg.game_pk.isin(es), te=tg.game_pk.isin(h2)),
     }
     runs = (itertools.product(["A", "B"], ["eta_G", "eta_champ"], ["none2"] + list(SITU_SETS)) if SITU else
+            itertools.product(["A", "B"], ["eta_champ"], ["other"]) if PLACEBO else
             itertools.product(["A", "B"], ["eta_champ"], ["phys", "outc", "pa", "prev"]) if DECOMP
             else itertools.product(["A", "B"], ["eta_G", "eta_champ"], ["none", "full"]))
     for design, offc, hist in runs:
@@ -236,6 +259,7 @@ for stage in ["swing", "whiff"]:
         s = tg[parts[design]["te"].to_numpy()]
         y = s.y.to_numpy(np.float64)
         cmp = ([(o, h, f"{o}: {h} vs no situation") for o in ["eta_G", "eta_champ"] for h in ["none2"] + list(SITU_SETS)] if SITU else
+               [("eta_champ", "other", "pitches to OTHER batters (placebo)")] if PLACEBO else
                [("eta_champ", h, f"missed, history = {h}") for h in ["phys", "outc", "pa", "prev"]] if DECOMP else
                [("eta_G", "full", "sequence recovered by the net"), ("eta_champ", "full", "sequence missed by the champion")])
         for offc, hmode, label in cmp:
