@@ -1,0 +1,128 @@
+model,term,edf,chisq
+frozen,s(surprisal):two_strikeslt2,3.87543307924677,46.0539855204258
+frozen,s(surprisal):two_strikestwo,2.20182282913395,33.490660106336
+frozen,s(dvelo),4.29986558772523,112.554333874893
+frozen,"te(tunnel_in,platesep_in):prev_ball",7.42334278666838,38.7324310238932
+frozen,"te(tunnel_in,platesep_in):prev_called_strike",7.15463406979615,65.4698176788543
+frozen,"te(tunnel_in,platesep_in):prev_whiff",4.21955115509345,197.825112494102
+frozen,"te(tunnel_in,platesep_in):prev_foul",5.93361737609186,96.7627116803487
+frozen,"te(nn_tun_ball,nn_sep_ball):has_nn_ball",14.9512131635444,79.4107243194385
+frozen,"te(nn_tun_cstr,nn_sep_cstr):has_nn_cstr",9.3050710439124,16.3808680737296
+frozen,"te(nn_tun_swungz,nn_sep_swungz):has_nn_swungz",16.4745298089816,524.561528563157
+frozen,"te(nn_tun_swungc,nn_sep_swungc):has_nn_swungc",15.252976053645,353.382278280369
+frozen,"te(pnn_tun_ball,pnn_sep_ball):has_pnn_ball",9.30869197743532,151.548098453555
+frozen,"te(pnn_tun_cstr,pnn_sep_cstr):has_pnn_cstr",8.77263524768724,200.253849104063
+frozen,"te(pnn_tun_swungz,pnn_sep_swungz):has_pnn_swungz",11.7422688528014,92.952960909085
+frozen,"te(pnn_tun_swungc,pnn_sep_swungc):has_pnn_swungc",10.7103612319166,50.6484537891439
+frozen,"te(nn_mxi_swungc,nn_mzn_swungc):has_nn_swungc",16.6730985645625,177.972467817924
+frozen,"ti(nn_mzn_swungc,nn_dzp_swungc):has_nn_swungc",8.68810262096431,89.2907537768823
+frozen,"ti(nn_mzn_swungc,nn_dzd_swungc):has_nn_swungc",8.69229946817911,28.1187096115426
+frozen,"ti(nn_mzn_swungc,nn_ddz_swungc):has_nn_swungc",9.71226795434971,70.093677394092
+frozen,"ti(nn_mxi_swungc,nn_dxp_swungc):has_nn_swungc",2.56696522814202,9.83516803427078
+frozen,"ti(nn_mxi_swungc,nn_dxd_swungc):has_nn_swungc",3.65434374410369,18.4566383880996
+frozen,"ti(nn_mxi_swungc,nn_ddx_swungc):has_nn_swungc",3.13581384112357,16.5801574002168
+frozen,"te(nn_dxp_ball,nn_dzp_ball):has_nn_ball",6.81927643661723,7.35484314119702
+frozen,"te(nn_dxd_ball,nn_dzd_ball):has_nn_ball",14.7942633745132,94.0168845266729
+frozen,"te(nn_ddx_ball,nn_ddz_ball):has_nn_ball",17.047582439283,54.5666986366323
+frozen,"te(nn_dxp_cstr,nn_dzp_cstr):has_nn_cstr",18.8383932860835,166.400425314975
+frozen,"te(nn_dxd_cstr,nn_dzd_cstr):has_nn_cstr",11.2600364851053,18.9952032110668
+frozen,"te(nn_ddx_cstr,nn_ddz_cstr):has_nn_cstr",14.2444697327895,40.4407449879947
+frozen,"te(nn_mxi_swungz,nn_mzn_swungz):has_nn_swungz",14.9946652708497,58.9499668137423
+frozen,"ti(nn_mzn_swungz,nn_dzp_swungz):has_nn_swungz",3.81830370240531,30.2675534743344
+frozen,"ti(nn_mzn_swungz,nn_dzd_swungz):has_nn_swungz",7.90263389752113,32.6852798318652
+frozen,"ti(nn_mzn_swungz,nn_ddz_swungz):has_nn_swungz",6.54155404128798,23.1237902445929
+frozen,"ti(nn_mxi_swungz,nn_dxp_swungz):has_nn_swungz",4.35962410558066,5.56311857999224
+frozen,"ti(nn_mxi_swungz,nn_dxd_swungz):has_nn_swungz",3.18568098242542,4.68261795405241
+frozen,"ti(nn_mxi_swungz,nn_ddx_swungz):has_nn_swungz",1.07135436710594,0.963743632319134
+frozen,"te(pnn_dxp_swungz,pnn_dzp_swungz):has_pnn_swungz",4.2682841049492,3.76700575004047
+frozen,"te(pnn_dxd_swungz,pnn_dzd_swungz):has_pnn_swungz",9.23733802221171,19.2617550025954
+frozen,"te(pnn_ddx_swungz,pnn_ddz_swungz):has_pnn_swungz",8.61544946024706,17.4032615588078
+frozen,"te(pnn_dxp_swungc,pnn_dzp_swungc):has_pnn_swungc",6.97609583095672,4.86201399419547
+frozen,"te(pnn_dxd_swungc,pnn_dzd_swungc):has_pnn_swungc",8.64712051051697,18.6965139461097
+frozen,"te(pnn_ddx_swungc,pnn_ddz_swungc):has_pnn_swungc",12.8871585857881,52.4387992526417
+pdn offset,"te(pdn_tun,pdn_sep):has_pdn",12.9082175268516,3.68430882291944e-15
+pdn joint,s(surprisal):two_strikeslt2,3.91286927102997,35.7897608125116
+pdn joint,s(surprisal):two_strikestwo,2.16184657832526,29.3702210329635
+pdn joint,s(dvelo),4.33197379770639,112.43445621169
+pdn joint,"te(tunnel_in,platesep_in):prev_ball",7.36417927332901,36.9021368185132
+pdn joint,"te(tunnel_in,platesep_in):prev_called_strike",6.99098728158021,65.2955323742646
+pdn joint,"te(tunnel_in,platesep_in):prev_whiff",4.02572683893842,195.069692233225
+pdn joint,"te(tunnel_in,platesep_in):prev_foul",6.07940966225138,98.7175631117674
+pdn joint,"te(nn_tun_ball,nn_sep_ball):has_nn_ball",14.6949353812146,75.5543000826377
+pdn joint,"te(nn_tun_cstr,nn_sep_cstr):has_nn_cstr",9.73159218512022,16.5668210078567
+pdn joint,"te(nn_tun_swungz,nn_sep_swungz):has_nn_swungz",16.3421832831707,491.260842516358
+pdn joint,"te(nn_tun_swungc,nn_sep_swungc):has_nn_swungc",14.9173686499833,350.357801174644
+pdn joint,"te(pnn_tun_ball,pnn_sep_ball):has_pnn_ball",8.74050689536229,154.477458016525
+pdn joint,"te(pnn_tun_cstr,pnn_sep_cstr):has_pnn_cstr",8.48717056105141,197.052790659759
+pdn joint,"te(pnn_tun_swungz,pnn_sep_swungz):has_pnn_swungz",11.5284168473701,89.9423700188419
+pdn joint,"te(pnn_tun_swungc,pnn_sep_swungc):has_pnn_swungc",10.2346887150868,44.6019762874595
+pdn joint,"te(nn_mxi_swungc,nn_mzn_swungc):has_nn_swungc",16.6596122244634,157.969706385377
+pdn joint,"ti(nn_mzn_swungc,nn_dzp_swungc):has_nn_swungc",8.63090951582926,83.4425039943574
+pdn joint,"ti(nn_mzn_swungc,nn_dzd_swungc):has_nn_swungc",8.69672598535269,28.2281198087023
+pdn joint,"ti(nn_mzn_swungc,nn_ddz_swungc):has_nn_swungc",9.81937036628041,73.0435307956587
+pdn joint,"ti(nn_mxi_swungc,nn_dxp_swungc):has_nn_swungc",3.94368646410507,21.0195367793045
+pdn joint,"ti(nn_mxi_swungc,nn_dxd_swungc):has_nn_swungc",3.63254603285201,18.6445546825067
+pdn joint,"ti(nn_mxi_swungc,nn_ddx_swungc):has_nn_swungc",2.48739293430499,7.47565637798666
+pdn joint,"te(nn_dxp_ball,nn_dzp_ball):has_nn_ball",6.63960063523673,7.1914994489773
+pdn joint,"te(nn_dxd_ball,nn_dzd_ball):has_nn_ball",14.6305486223615,90.0812496861778
+pdn joint,"te(nn_ddx_ball,nn_ddz_ball):has_nn_ball",16.6459335705899,50.4786920707143
+pdn joint,"te(nn_dxp_cstr,nn_dzp_cstr):has_nn_cstr",18.7341342909597,164.524574436082
+pdn joint,"te(nn_dxd_cstr,nn_dzd_cstr):has_nn_cstr",11.1697009802983,19.3271397256776
+pdn joint,"te(nn_ddx_cstr,nn_ddz_cstr):has_nn_cstr",14.0923045291348,40.5329884279245
+pdn joint,"te(nn_mxi_swungz,nn_mzn_swungz):has_nn_swungz",15.1707496277798,58.6165918601398
+pdn joint,"ti(nn_mzn_swungz,nn_dzp_swungz):has_nn_swungz",3.8151796335068,30.3814300655682
+pdn joint,"ti(nn_mzn_swungz,nn_dzd_swungz):has_nn_swungz",7.86964136108976,32.5647550269357
+pdn joint,"ti(nn_mzn_swungz,nn_ddz_swungz):has_nn_swungz",6.5881501247277,23.5658656884271
+pdn joint,"ti(nn_mxi_swungz,nn_dxp_swungz):has_nn_swungz",4.18533590443926,5.17187652119409
+pdn joint,"ti(nn_mxi_swungz,nn_dxd_swungz):has_nn_swungz",3.08967968778247,3.69186560709223
+pdn joint,"ti(nn_mxi_swungz,nn_ddx_swungz):has_nn_swungz",1.03445142201522,1.13553742173208
+pdn joint,"te(pnn_dxp_swungz,pnn_dzp_swungz):has_pnn_swungz",3.25260149031473,3.36178952005749
+pdn joint,"te(pnn_dxd_swungz,pnn_dzd_swungz):has_pnn_swungz",9.09227276169027,19.0430804623029
+pdn joint,"te(pnn_ddx_swungz,pnn_ddz_swungz):has_pnn_swungz",8.84602978468126,19.7087534670862
+pdn joint,"te(pnn_dxp_swungc,pnn_dzp_swungc):has_pnn_swungc",7.46100832597612,6.71799815352694
+pdn joint,"te(pnn_dxd_swungc,pnn_dzd_swungc):has_pnn_swungc",8.54882266006645,31.4946101231667
+pdn joint,"te(pnn_ddx_swungc,pnn_ddz_swungc):has_pnn_swungc",12.3829556287288,47.1621548671377
+pdn joint,"te(pdn_tun,pdn_sep):has_pdn",12.7613107069188,275.836643511626
+counts joint,s(surprisal):two_strikeslt2,3.99565341666072,47.0902865524363
+counts joint,s(surprisal):two_strikestwo,2.07077222462945,40.0352706628552
+counts joint,s(dvelo),4.31588297244117,111.02902129466
+counts joint,"te(tunnel_in,platesep_in):prev_ball",7.36054154782845,39.8828085984837
+counts joint,"te(tunnel_in,platesep_in):prev_called_strike",6.95639444562221,61.274499931482
+counts joint,"te(tunnel_in,platesep_in):prev_whiff",4.05372621539635,154.087526532016
+counts joint,"te(tunnel_in,platesep_in):prev_foul",5.87371887830036,84.9078559044223
+counts joint,"te(nn_tun_ball,nn_sep_ball):has_nn_ball",15.0871977942874,77.9932073375369
+counts joint,"te(nn_tun_cstr,nn_sep_cstr):has_nn_cstr",8.95163548097403,16.5108110332037
+counts joint,"te(nn_tun_swungz,nn_sep_swungz):has_nn_swungz",16.487110120103,531.217884014797
+counts joint,"te(nn_tun_swungc,nn_sep_swungc):has_nn_swungc",15.3409492085964,364.600427476658
+counts joint,"te(pnn_tun_ball,pnn_sep_ball):has_pnn_ball",9.32002661259395,151.335716814038
+counts joint,"te(pnn_tun_cstr,pnn_sep_cstr):has_pnn_cstr",8.78113061569294,200.223726906499
+counts joint,"te(pnn_tun_swungz,pnn_sep_swungz):has_pnn_swungz",12.7567835160542,95.3186800429108
+counts joint,"te(pnn_tun_swungc,pnn_sep_swungc):has_pnn_swungc",10.7228340825829,50.4798150165231
+counts joint,"te(nn_mxi_swungc,nn_mzn_swungc):has_nn_swungc",16.6070136952769,164.910407042638
+counts joint,"ti(nn_mzn_swungc,nn_dzp_swungc):has_nn_swungc",8.8101444280609,85.9184816317565
+counts joint,"ti(nn_mzn_swungc,nn_dzd_swungc):has_nn_swungc",8.68013793632047,27.9773080137209
+counts joint,"ti(nn_mzn_swungc,nn_ddz_swungc):has_nn_swungc",9.66776906779867,71.3259612288796
+counts joint,"ti(nn_mxi_swungc,nn_dxp_swungc):has_nn_swungc",3.18667952389412,16.003675602878
+counts joint,"ti(nn_mxi_swungc,nn_dxd_swungc):has_nn_swungc",3.644150833185,19.5641314933492
+counts joint,"ti(nn_mxi_swungc,nn_ddx_swungc):has_nn_swungc",2.49778402930821,8.98555623779495
+counts joint,"te(nn_dxp_ball,nn_dzp_ball):has_nn_ball",6.7405288354641,7.13826481724564
+counts joint,"te(nn_dxd_ball,nn_dzd_ball):has_nn_ball",14.7154527179572,91.7269692512772
+counts joint,"te(nn_ddx_ball,nn_ddz_ball):has_nn_ball",17.1046403825239,54.5209502320697
+counts joint,"te(nn_dxp_cstr,nn_dzp_cstr):has_nn_cstr",18.8949173918879,167.465999052025
+counts joint,"te(nn_dxd_cstr,nn_dzd_cstr):has_nn_cstr",11.3142322807673,19.2693538732275
+counts joint,"te(nn_ddx_cstr,nn_ddz_cstr):has_nn_cstr",14.1816934333093,39.9918035099739
+counts joint,"te(nn_mxi_swungz,nn_mzn_swungz):has_nn_swungz",14.8874051564914,58.3435833816253
+counts joint,"ti(nn_mzn_swungz,nn_dzp_swungz):has_nn_swungz",3.81394123470755,30.5082664446995
+counts joint,"ti(nn_mzn_swungz,nn_dzd_swungz):has_nn_swungz",7.92701755481625,32.6487717768036
+counts joint,"ti(nn_mzn_swungz,nn_ddz_swungz):has_nn_swungz",6.52416424111541,22.6632374368016
+counts joint,"ti(nn_mxi_swungz,nn_dxp_swungz):has_nn_swungz",4.22577302301247,5.13388286506306
+counts joint,"ti(nn_mxi_swungz,nn_dxd_swungz):has_nn_swungz",3.21562970728548,5.01443505880092
+counts joint,"ti(nn_mxi_swungz,nn_ddx_swungz):has_nn_swungz",1.0228050484758,0.971397829353244
+counts joint,"te(pnn_dxp_swungz,pnn_dzp_swungz):has_pnn_swungz",3.93423553642387,3.06289546127127
+counts joint,"te(pnn_dxd_swungz,pnn_dzd_swungz):has_pnn_swungz",9.27280157148753,19.4356656325174
+counts joint,"te(pnn_ddx_swungz,pnn_ddz_swungz):has_pnn_swungz",7.65212879061632,16.1036104471685
+counts joint,"te(pnn_dxp_swungc,pnn_dzp_swungc):has_pnn_swungc",6.87510469366491,4.58841201129501
+counts joint,"te(pnn_dxd_swungc,pnn_dzd_swungc):has_pnn_swungc",8.66077116304065,31.7312551016724
+counts joint,"te(pnn_ddx_swungc,pnn_ddz_swungc):has_pnn_swungc",12.9129890205874,52.5129439293236
+counts joint,s(n_prior_swung),2.85141270747675,36.5894831706764
+counts joint,s(n_prior_taken),3.15261004859059,34.6272950263636
