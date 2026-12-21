@@ -1,0 +1,15 @@
+stage,check,value,expected,ok
+swing,formula terms identical,42,42,TRUE
+swing,2023-24 rows,1414942,1414942,TRUE
+swing,"2023-24 max |diff|, all vars",0,0,TRUE
+swing,2024 test log loss,0.438104,0.438104,TRUE
+swing,2025 rows,707238,707238,TRUE
+swing,"2025 max |diff|, all vars",0,0,TRUE
+swing,2025 log loss,0.445173,0.445173,TRUE
+whiff,formula terms identical,29,29,TRUE
+whiff,2023-24 rows,673910,673910,TRUE
+whiff,"2023-24 max |diff|, all vars",0,0,TRUE
+whiff,2024 test log loss,0.457701,0.457701,TRUE
+whiff,2025 rows,336812,336812,TRUE
+whiff,"2025 max |diff|, all vars",0,0,TRUE
+whiff,2025 log loss,0.458793,0.458793,TRUE
