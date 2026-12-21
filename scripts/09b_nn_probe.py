@@ -32,6 +32,11 @@
 #   pa    only pitches of the current plate appearance
 #   prev  only pitches of earlier plate appearances
 #
+# PHASE=situ: does the game situation matter? No history; the current pitch
+# plus outs / runners / score+inning (each alone, then all), on both offsets.
+# Judged against the no-history run without situation; a second seed of that
+# run gives the noise floor of a single training run.
+#
 # Run:  python3 scripts/09b_nn_probe.py            (SMOKE=1 for 300 games, 2 epochs)
 # Output: output/tables/nn_probe.csv (nn_probe_decomp.csv), models/nn_probe/pred_<run>.npy
 
@@ -40,6 +45,8 @@ import numpy as np, pandas as pd, torch, torch.nn as nn
 
 SMOKE = bool(os.environ.get("SMOKE"))
 DECOMP = os.environ.get("PHASE") == "decomp"
+SITU = os.environ.get("PHASE") == "situ"
+SITU_SETS = {"outs": [0], "runners": [1, 2, 3], "score": [4, 5, 6], "situ": [0, 1, 2, 3, 4, 5, 6]}
 SFX = "_smoke" if SMOKE else ""
 L = 24                       # earlier pitches seen
 EPOCHS = 2 if SMOKE else 15
@@ -47,7 +54,7 @@ PATIENCE = 2
 BATCH = 4096
 DEV = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 os.makedirs("models/nn_probe", exist_ok=True)
-OUT = f"output/tables/nn_probe{'_decomp' if DECOMP else ''}{SFX}.csv"
+OUT = f"output/tables/nn_probe{'_decomp' if DECOMP else '_situ' if SITU else ''}{SFX}.csv"
 D = "data/processed/nn_probe/"
 KEY = ["game_pk", "at_bat_number", "pitch_number"]
 print("device", DEV, "| smoke", SMOKE, flush=True)
@@ -71,6 +78,9 @@ T_cnt = torch.tensor((tok.balls * 3 + tok.strikes).clip(0, 11).to_numpy(), dtype
 T_ab = torch.tensor(tok.at_bat_number.to_numpy(), dtype=torch.long, device=DEV)
 T_sh = torch.tensor(tok.same_hand.to_numpy(np.float32), device=DEV)
 T_grp = torch.tensor(grp, dtype=torch.long, device=DEV)
+T_situ = torch.tensor(np.column_stack([tok.outs / 2, tok.on1, tok.on2, tok.on3,
+                                       tok.score_diff.clip(-6, 6) / 6, tok.inning.clip(upper=10) / 10,
+                                       tok.bottom]).astype(np.float32), device=DEV)
 N_TYPE = int(tok.ptype.max()) + 1
 BACK = torch.arange(L, 0, -1, device=DEV)            # L .. 1 pitches back
 
@@ -80,11 +90,13 @@ class Probe(nn.Module):
 
     def __init__(self, hist, h=64):
         super().__init__()
+        self.situ = SITU_SETS.get(hist, [])        # situation-only runs carry no history
+        hist = "none" if self.situ else hist
         self.hist = hist
         self.e_type = nn.Embedding(N_TYPE, 6)
         self.e_out = nn.Embedding(6, 4)
         self.e_cnt = nn.Embedding(12, 4)
-        cur_in = len(NUM) + 6 + 4 + 1
+        cur_in = len(NUM) + 6 + 4 + 1 + len(self.situ)
         self.cur = nn.Sequential(nn.Linear(cur_in, h), nn.ReLU(), nn.Linear(h, h), nn.ReLU())
         tok_in = len(NUM) * 2 + 6 + 4 + 4 + 3 + h   # prev, diff, type, outcome, count, flags, current
         self.phi = nn.Sequential(nn.Linear(tok_in, h), nn.ReLU(), nn.Linear(h, h), nn.ReLU())
@@ -94,7 +106,7 @@ class Probe(nn.Module):
 
     def forward(self, pos):
         c = self.cur(torch.cat([T_num[pos], self.e_type(T_type[pos]), self.e_cnt(T_cnt[pos]),
-                                T_sh[pos, None]], 1))
+                                T_sh[pos, None], T_situ[pos][:, self.situ]], 1))
         if self.hist == "none":
             return self.head(c).squeeze(1)
         idx = pos[:, None] - BACK[None, :]
@@ -132,8 +144,9 @@ def predict(model, pos, off):
 
 
 def train(hist, tr, va, seed=1):
+    seed = 2 if hist == "none2" else seed
     torch.manual_seed(seed)
-    model = Probe(hist).to(DEV)
+    model = Probe("none" if hist == "none2" else hist).to(DEV)
     opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
     lossf = nn.BCEWithLogitsLoss()
     best, best_state, bad = np.inf, None, 0
@@ -183,7 +196,8 @@ for stage in ["swing", "whiff"]:
         "A": dict(tr=tg.split == "train", va=tg.split == "valid", te=tg.split == "test"),
         "B": dict(tr=tg.game_pk.isin(h1[len(es):]), va=tg.game_pk.isin(es), te=tg.game_pk.isin(h2)),
     }
-    runs = (itertools.product(["A", "B"], ["eta_champ"], ["phys", "outc", "pa", "prev"]) if DECOMP
+    runs = (itertools.product(["A", "B"], ["eta_G", "eta_champ"], ["none2"] + list(SITU_SETS)) if SITU else
+            itertools.product(["A", "B"], ["eta_champ"], ["phys", "outc", "pa", "prev"]) if DECOMP
             else itertools.product(["A", "B"], ["eta_G", "eta_champ"], ["none", "full"]))
     for design, offc, hist in runs:
         name = f"{stage}_{design}_{offc}_{hist}"
@@ -220,7 +234,8 @@ for stage in ["swing", "whiff"]:
     for design in ["A", "B"]:
         s = tg[parts[design]["te"].to_numpy()]
         y = s.y.to_numpy(np.float64)
-        cmp = ([("eta_champ", h, f"missed, history = {h}") for h in ["phys", "outc", "pa", "prev"]] if DECOMP else
+        cmp = ([(o, h, f"{o}: {h} vs no situation") for o in ["eta_G", "eta_champ"] for h in ["none2"] + list(SITU_SETS)] if SITU else
+               [("eta_champ", h, f"missed, history = {h}") for h in ["phys", "outc", "pa", "prev"]] if DECOMP else
                [("eta_G", "full", "sequence recovered by the net"), ("eta_champ", "full", "sequence missed by the champion")])
         for offc, hmode, label in cmp:
             f = np.load(f"models/nn_probe/pred_{stage}_{design}_{offc}_{hmode}{SFX}.npy")

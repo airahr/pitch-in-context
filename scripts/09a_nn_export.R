@@ -30,9 +30,13 @@ tok <- d[, .(game_pk, at_bat_number, pitch_number, game_year, batter, pitcher,
              velo = release_speed, pfx_x = 12 * pfx_x * sgn, pfx_z = 12 * pfx_z,
              px = 12 * plate_x * sgn, pz = 12 * plate_z, pzn = plate_z_norm,
              dx = 12 * pos$x * sgn, dz = 12 * pos$z, balls, strikes,
+             # game situation (not in any model yet; probe input only)
+             outs = outs_when_up, on1 = as.integer(!is.na(on_1b)), on2 = as.integer(!is.na(on_2b)),
+             on3 = as.integer(!is.na(on_3b)), score_diff = bat_score - fld_score, inning,
+             bottom = as.integer(inning_topbot == "Bot"),
              out = fcase(is_bunt, 5L, is_ball, 0L, is_called_strike, 1L, is_whiff, 2L,
                          is_foul, 3L, is_inplay, 4L, default = 5L))]
-stopifnot(!anyNA(tok[, .(velo, pfx_x, pfx_z, px, pz, dx, dz)]))
+stopifnot(!anyNA(tok[, .(velo, pfx_x, pfx_z, px, pz, dx, dz, outs, score_diff, inning, bottom)]))
 tok[is.na(pzn), pzn := 0.5]
 fwrite(tok, "data/processed/nn_probe/pitches.csv")
 cat("tokens:", nrow(tok), "\n")
