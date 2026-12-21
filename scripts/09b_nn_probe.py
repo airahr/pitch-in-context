@@ -47,7 +47,8 @@ SMOKE = bool(os.environ.get("SMOKE"))
 DECOMP = os.environ.get("PHASE") == "decomp"
 SITU = os.environ.get("PHASE") == "situ"
 SITU_SETS = {"outs": [0], "runners": [1, 2, 3], "score": [4, 5, 6], "situ": [0, 1, 2, 3, 4, 5, 6]}
-SFX = "_smoke" if SMOKE else ""
+STACK = os.environ.get("STACK", "")        # "r1" = repaired baseline + refit champion (13a/13b)
+SFX = ("_" + STACK if STACK else "") + ("_smoke" if SMOKE else "")
 L = 24                       # earlier pitches seen
 EPOCHS = 2 if SMOKE else 15
 PATIENCE = 2
@@ -55,7 +56,7 @@ BATCH = 4096
 DEV = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 os.makedirs("models/nn_probe", exist_ok=True)
 OUT = f"output/tables/nn_probe{'_decomp' if DECOMP else '_situ' if SITU else ''}{SFX}.csv"
-D = "data/processed/nn_probe/"
+D = "data/processed/nn_probe" + ("_" + STACK if STACK else "") + "/"
 KEY = ["game_pk", "at_bat_number", "pitch_number"]
 print("device", DEV, "| smoke", SMOKE, flush=True)
 
