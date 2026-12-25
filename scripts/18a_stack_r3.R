@@ -47,8 +47,8 @@ t0 <- Sys.time(); pdn25 <- pitcher_day_memory(d25)
 cat(sprintf("2025 pitcher-day memory: %d pitches (%.1f min)\n", nrow(pdn25), as.numeric(difftime(Sys.time(), t0, units = "mins"))))
 rm(d25); invisible(gc())
 
-TAB <- lapply(c(swing = "swing", whiff = "whiff"), function(s) readRDS(CHAMPION$tab[[s]]))
-TAB25 <- lapply(c(swing = "swing", whiff = "whiff"), function(s) readRDS(CHAMPION$tab25[[s]]))
+TAB <- lapply(c(swing = "swing", whiff = "whiff"), function(s) readRDS(CHAMPION_R2$tab[[s]]))
+TAB25 <- lapply(c(swing = "swing", whiff = "whiff"), function(s) readRDS(CHAMPION_R2$tab25[[s]]))
 if (SMOKE) { TAB <- lapply(TAB, function(x) x[game_pk %in% g24]); TAB25 <- lapply(TAB25, function(x) x[game_pk %in% unique(tok25$game_pk)]) }
 f24 <- cloud_features(tok24, TAB$swing, pdn24)
 f25 <- cloud_features(tok25, TAB25$swing, pdn25)
@@ -112,7 +112,7 @@ for (stage in c("whiff", "swing")) {
     if (!SMOKE && yr == "2025") { setnames(x, c("eta_champ", "eta_r3"), c("eta_champ_r2", "eta_champ")); saveRDS(x, sprintf("models/champion/final_tab25_%s_r3.rds", stage)) }
   }
   s <- summary(fit)
-  st <- s$s.table; new <- st[!rownames(st) %in% rownames(summary(champion_fit(stage))$s.table), , drop = FALSE]
+  st <- s$s.table; new <- st[!rownames(st) %in% rownames(summary(champion_fit(stage, "r2"))$s.table), , drop = FALSE]
   if (nrow(new)) print(round(new, 3))
   if (stage == "whiff") print(round(s$p.table[grepl("^(wh|sw|tk)[12]$", rownames(s$p.table)), , drop = FALSE], 4))
   if (!SMOKE) {

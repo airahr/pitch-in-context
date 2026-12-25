@@ -39,7 +39,7 @@ pigeon_ci <- function(dv, bat, pit, B = 2000) {
 llv <- function(y, e) log1p(exp(e)) - y * e
 
 cols <- c(KEY, "split", "y", "batter", "pitcher", "eta_champ")
-T <- lapply(c(swing = "swing", whiff = "whiff"), function(s) readRDS(CHAMPION$tab[[s]])[, ..cols])
+T <- lapply(c(swing = "swing", whiff = "whiff"), function(s) readRDS(CHAMPION_R2$tab[[s]])[, ..cols])
 p <- fread("data/processed/nn_probe/pitches.csv", select = c(KEY, "batter", "pitcher", "px", "pz", "pzn", "dx", "dz", "velo", "balls", "strikes", "out"))
 pd <- readRDS("models/audit_ci/11d_extra.rds")[, c(KEY, "has_pdn", "pdn_tun", "pdn_sep"), with = FALSE]
 if (SMOKE) { set.seed(1); g <- sample(unique(T$swing$game_pk), 300); T <- lapply(T, function(x) x[game_pk %in% g]); p <- p[game_pk %in% g]; pd <- pd[game_pk %in% g] }

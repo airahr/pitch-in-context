@@ -1,6 +1,7 @@
 # champion.R
 # The frozen sequence model, in one place (frozen 2026-12-20 after 11b;
-# baseline and coefficients replaced by the repaired stack r2 on 2026-12-21).
+# baseline and coefficients replaced by the repaired stack r2 on 2026-12-21;
+# seen-cloud layer added jointly = stack r3 on 2026-12-24).
 #
 # Everything that defines the champion lives here: the decision plane, the
 # memory classes, the feature build, the clamp protocol, the formula and the
@@ -40,20 +41,34 @@ CHAMPION <- list(
   nn_vec        = list(swing = c("ball", "cstr"), whiff = c("ball", "cstr")),
   # same-PA vector surfaces without the difference surface (whiff: dropped in 11b)
   nn_vec_nodd   = list(swing = character(), whiff = "swung"),
-  # standard stack since 2026-12-21: baseline repaired twice (13a, 13c), champion
-  # refitted on it with the same formula (13d). 2023-24 spine carries eta_G.
+  # standard stack since 2026-12-24 (r3): baseline repaired twice (13a, 13c),
+  # champion formula + seen-cloud / repeat layer (R/seencloud.R) fitted jointly
+  # on it (18a). The r3 tables carry the layer's features, eta_G, eta_champ (r3)
+  # and eta_champ_r2. 2023-24 spine carries eta_G.
   spine         = c(swing = "data/processed/swing_baseline_repair2_eta.rds",
                     whiff = "data/processed/whiff_baseline_repair2_eta.rds"),
-  fit           = c(swing = "models/champion/fit_swing_r2.rds",
-                    whiff = "models/champion/fit_whiff_r2.rds"),
-  # model tables with eta_G and eta_champ already attached (2023-24, 2025)
-  tab           = c(swing = "models/champion/final_tab_swing_r2.rds",
-                    whiff = "models/champion/final_tab_whiff_r2.rds"),
-  tab25         = c(swing = "models/champion/final_tab25_swing_r2.rds",
-                    whiff = "models/champion/final_tab25_whiff_r2.rds"),
+  fit           = c(swing = "models/champion/fit_swing_r3.rds",
+                    whiff = "models/champion/fit_whiff_r3.rds"),
+  tab           = c(swing = "models/champion/final_tab_swing_r3.rds",
+                    whiff = "models/champion/final_tab_whiff_r3.rds"),
+  tab25         = c(swing = "models/champion/final_tab25_swing_r3.rds",
+                    whiff = "models/champion/final_tab25_whiff_r3.rds"),
+  layer_bounds  = c(swing = "models/champion/r3_bounds_swing.rds",
+                    whiff = "models/champion/r3_bounds_whiff.rds"),
   bounds        = c(swing = "models/champion/final_bounds_swing.rds",
                     whiff = "models/champion/final_bounds_whiff.rds")
 )
+
+# Stack r2 (2026-12-21 to 12-24): same baseline, champion formula without the
+# seen-cloud layer (13d). Kept so that 14a-18a reproduce their numbers.
+CHAMPION_R2 <- list(
+  spine = CHAMPION$spine,
+  fit   = c(swing = "models/champion/fit_swing_r2.rds",
+            whiff = "models/champion/fit_whiff_r2.rds"),
+  tab   = c(swing = "models/champion/final_tab_swing_r2.rds",
+            whiff = "models/champion/final_tab_whiff_r2.rds"),
+  tab25 = c(swing = "models/champion/final_tab25_swing_r2.rds",
+            whiff = "models/champion/final_tab25_whiff_r2.rds"))
 
 # The stack frozen on 2026-12-20 (F + batter layer, no repair). Kept so that
 # 12a / 13b / 09a, which document that stack, still reproduce their numbers.
@@ -203,11 +218,19 @@ champion_terms <- function(stage) {
     unlist(lapply(CHAMPION$pnn_vec[[stage]], function(o) vec3("pnn", o))),
     unlist(lapply(CHAMPION$loc_classes[[stage]], loc)))
 }
-champion_formula <- function(stage)
-  as.formula(paste("y ~ 1 + offset(eta) +", paste(champion_terms(stage), collapse = " + ")))
+# layer = TRUE adds the seen-cloud / repeat layer (cloud_terms, R/seencloud.R):
+# that is the r3 champion. layer = FALSE is the r2 / v0 formula.
+champion_formula <- function(stage, layer = FALSE) {
+  tm <- champion_terms(stage)
+  if (layer) {
+    if (!exists("cloud_terms")) stop("source R/seencloud.R for the r3 layer")
+    tm <- c(tm, cloud_terms(stage))
+  }
+  as.formula(paste("y ~ 1 + offset(eta) +", paste(tm, collapse = " + ")))
+}
 
-champion_fit <- function(stage, version = c("r2", "v0"))
-  readRDS((if (match.arg(version) == "v0") CHAMPION_V0 else CHAMPION)$fit[[stage]])
+champion_fit <- function(stage, version = c("r3", "r2", "v0"))
+  readRDS(switch(match.arg(version), r3 = CHAMPION, r2 = CHAMPION_R2, v0 = CHAMPION_V0)$fit[[stage]])
 
 # P(y = 1) under the frozen champion for a champion_table().
 champion_predict <- function(tab, stage, fit = champion_fit(stage))

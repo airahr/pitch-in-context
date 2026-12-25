@@ -39,7 +39,7 @@ pigeon_ci <- function(dv, bat, pit, B = 2000) {
 llv <- function(y, e) log1p(exp(e)) - y * e
 
 cols <- c(KEY, "split", "y", "batter", "pitcher", "eta_G", "eta_champ")
-T <- lapply(c(swing = "swing", whiff = "whiff"), function(s) readRDS(CHAMPION$tab[[s]])[, ..cols])
+T <- lapply(c(swing = "swing", whiff = "whiff"), function(s) readRDS(CHAMPION_R2$tab[[s]])[, ..cols])
 if (SMOKE) { set.seed(1); g <- sample(unique(T$swing$game_pk), 300); T <- lapply(T, function(x) x[game_pk %in% g]) }
 
 # residuals of every modelled pitch, then sums over earlier PAs / earlier pitches of the PA
