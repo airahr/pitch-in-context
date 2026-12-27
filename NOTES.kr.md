@@ -244,3 +244,5 @@
 - 카운트 조건부 블록이 전부 탈락한 것은 3그룹(투수 유리/타자 유리/나머지) 분할이 거칠어서일 수 있다(13e와 같은 한계). 남은 구멍(스윙 약 −0.0015, 컨택 −0.0013)은 5~6차원 결합으로, 읽을 수 있는 곡면으로 더 쪼개기 어려운 몫 = 해석 가능성을 고집하는 대가의 측정치.
 - 한계: r4의 pa_res(타석 안 누적 잔차)는 r2 챔피언 기준으로 계산된 것을 그대로 썼다. 2025는 읽지 않았다.
 - 산출: data/processed/<stage>_baseline_repair3_eta.rds, models/repair/swing_repair3_*, models/champion/fit_swing_r4.rds, final_tab_swing_r4.rds, 표 baseline_repair3_{selection,final}.csv, stack_r4.csv. r4는 표준 스택 미편입(사용자 결정 대기).
+
+**2025 채점(18c, 2026-12-27, 다섯 번째 읽기 — 사용자 승인)**: 2023 동결 사슬 그대로 적용(2024 재현 검사 차이 0). r4 vs r3 전체 스택 −0.000566 [game −0.000650, −0.000496; two-way −0.000723, −0.000425], baseline −0.000653 [two-way −0.000822, −0.000512], 시퀀스 효과 r3 −0.005547 → r4 −0.005459. log loss baseline 0.437245 → 0.436592, 스택 0.431698 → **0.431132**. 2024(−0.000600)와 같은 크기로 재현. 산출 output/tables/fresh2025_r4.csv, models/champion/final_tab25_swing_r4.rds, eta25_swing_r4.rds. 표준 교체는 사용자 결정 대기.
