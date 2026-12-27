@@ -246,3 +246,5 @@
 - 산출: data/processed/<stage>_baseline_repair3_eta.rds, models/repair/swing_repair3_*, models/champion/fit_swing_r4.rds, final_tab_swing_r4.rds, 표 baseline_repair3_{selection,final}.csv, stack_r4.csv. r4는 표준 스택 미편입(사용자 결정 대기).
 
 **2025 채점(18c, 2026-12-27, 다섯 번째 읽기 — 사용자 승인)**: 2023 동결 사슬 그대로 적용(2024 재현 검사 차이 0). r4 vs r3 전체 스택 −0.000566 [game −0.000650, −0.000496; two-way −0.000723, −0.000425], baseline −0.000653 [two-way −0.000822, −0.000512], 시퀀스 효과 r3 −0.005547 → r4 −0.005459. log loss baseline 0.437245 → 0.436592, 스택 0.431698 → **0.431132**. 2024(−0.000600)와 같은 크기로 재현. 산출 output/tables/fresh2025_r4.csv, models/champion/final_tab25_swing_r4.rds, eta25_swing_r4.rds. 표준 교체는 사용자 결정 대기.
+
+**표준 교체(2026-12-27, 사용자 승인)**: 스윙 r4 / 컨택 r3. R/champion.R에 CHAMPION_R3 신설, r2 spine을 SPINE_R2로 고정(스윙 spine 교체가 r2 정의를 따라 바꾸지 않게), champion_fit 기본값 = 표준("std"). 확인: 표준 스윙 테이블 2024 baseline 0.428966 / 스택 0.423252. pa_res는 r2 챔피언 기준 그대로 둠(한계로 명시, 다음 재적합 때 재계산).
