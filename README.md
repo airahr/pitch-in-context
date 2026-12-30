@@ -84,8 +84,8 @@ Whether a swing connects follows completely different rules from whether to swin
 ## 6. What the umpire stage shows
 
 - The count changes the **size** of the zone, not its shape. The zone widens in hitter-friendly counts and shrinks in pitcher-friendly ones.
-- The best extra predictor of a call is not the batter's own sequence but **the calls this umpire has already made in this game** — including to other batters. "Today's zone" is real, and where it actually changes calls is **on borderline pitches**. That is mostly arithmetic rather than concentration: on the logit scale the whole zone shifts by a similar amount, but only pitches near 50:50 have room for the probability to move.
-- Even on top of that, most of the batter-specific sequence effect remains. The umpire's memory is indexed — unlike the batter's — by **actual plate location.** Feeding the umpire model "perceived direction" makes it *worse*. Umpires judge where the ball actually crossed; obvious-sounding, but it lands in the data as a perfect mirror image of the batter.
+- Umpires call on absolute height as well as on the batter-specific zone; a baseline with only height normalized by the batter's zone misses this (2024 log loss 0.1556 → 0.1437 once absolute height is added). On top of that baseline, **the calls this umpire has already made in this game** — including to other batters — still help (−0.0009), and so does the batter's own sequence (−0.0011). The two are about the same size. "Today's zone" shows up in outcomes mostly **on borderline pitches**, which is arithmetic rather than concentration: on the logit scale the shift is not larger there.
+- The umpire's memory is indexed — unlike the batter's — by **actual plate location.** Feeding the umpire model "perceived direction" makes it *worse*. Umpires judge where the ball actually crossed; obvious-sounding, but it lands in the data as a perfect mirror image of the batter.
 - The famous **gambler's fallacy** (a called strike making the next borderline call more likely to be a ball) replicates in direction, but contrary to the original paper it is not concentrated on borderline pitches here.
 
 ### The three-way dissociation — the project's central result
@@ -103,14 +103,13 @@ Three actors use the same sequence in three different ways.
 
 ## 7. The ABS natural experiment (2026)
 
-> **Correction (2026-12-30).** The take baseline lacked the absolute pitch height. With it (2024 log loss 0.1556 → 0.1437), the umpire's zone-of-the-day effect is about a third of what is reported below, and it does **not** shrink in 2026 (0.00077 in 2025, 0.00083 in 2026). The apparent halving came from the 2026 strike-zone bounds being fixed by batter height, which made the old baseline's gap smaller in that season only. The take-stage claims in this section are withdrawn; the swing-stage claim is being rechecked.
+In 2026 MLB introduced the ABS challenge system (appealing a call to the robot zone). Effects that come from the umpire should shrink; effects that live in the batter's own memory should stay.
 
-In 2026 MLB introduced the ABS challenge system (appealing a call to the robot zone). Effects that come from the umpire should shrink; effects that live in the batter's own memory should stay — a chance to test the whole account at once.
+The comparison only works if every season is measured with the same yardstick, and the 2026 strike-zone bounds are different in kind (fixed by batter height, not measured per pitch). Two earlier headlines came from that difference and are withdrawn.
 
-- **The "today's zone" effect halved.** Strikingly, it halved even in the umpire's *original* calls, before any challenge — consistent with umpires anchoring less on their own previous calls merely because they can be challenged.
-- **The contact stage did not move at all.** The umpire plays no part there, so this null is the experiment's control group.
-- **The surprise: the batter's swing-sequence effect shrank too.** Tracing it down, the drop comes precisely from **responses to a previous pitch that was a call** (ball or called strike) — in 2026 those responses essentially vanish, while the response to a previous foul, where no call is involved, did not move. Interpretation: the batter had been learning "today's zone" from the calls in their own plate appearance, and ABS cut that channel. Batters, too, were consumers of umpire information.
-- Along the way, a result claiming "the sequence effect disappears entirely in post-challenge final calls" turned out to be one model term overfitting; corrected, the effect is **reduced but still there.**
+- **The call stage did not change.** With absolute pitch height in the take baseline, the umpire's "today's zone" effect is 0.00077 in 2025 and 0.00083 in 2026, and the batter-specific call sequence effect is flat as well. The earlier "today's zone halved" came from a gap in the old baseline that happened to be smaller in 2026.
+- **The swing response to the previous pitch may have weakened.** With zone bounds made comparable across seasons, the previous-pitch block goes from 0.00092 (2025) to 0.00077 (2026). The direction matches the idea that batters learned "today's zone" from calls in their own plate appearance, but the change is within the natural season-to-season variation (adjusted z 1.5), so it stays a hypothesis.
+- **The contact stage did not move.** The umpire plays no part there.
 
 ---
 
@@ -160,12 +159,12 @@ Everything the data rejected along the way, kept so the same road is not walked 
 
 **About umpires**
 15. "The call-stage sequence effect is all just the umpire's zone of the day" — most of it survives that control. (I got this backwards in one early comparison and corrected it.)
-16. "Batters read the umpire's zone of the day and adjust their swings" — calls made to *other* batters have zero effect on swings. Batters respond only to calls they received themselves. (Though section 7 shows the value of those own calls depended on the umpiring regime.)
+16. "Batters read the umpire's zone of the day and adjust their swings" — calls made to *other* batters have zero effect on swings. Batters respond only to calls they received themselves.
 17. "The umpire-memory effect is an artifact of obvious pitches" — no: its practical effect on calls is on borderline pitches (though the logit-scale shift is not larger there; the earlier "30× per pitch" figure was mostly p(1−p) arithmetic).
 18. "The count changes the shape of the zone" — only its size.
 19. "The gambler's fallacy is strongest on borderline pitches" (original paper) — not in this data.
 20. "The odd post-whiff pattern in 2026 final calls reflects challenge behavior" — challenge rates were ordinary. It was overfitting.
-21. "ABS won't affect the swing stage" (my pre-registered guess) — wrong. Batters were learning from calls too.
+21. "ABS halved the umpire's zone-of-the-day effect and cut the batter's swing-sequence effect" — the first was a yardstick artifact (missing absolute height), the second is not distinguishable from natural season-to-season variation.
 
 **Data traps**
 22. "Drop pitches with missing physics" — dropping them breaks the PA sequence. This was a bug in my earlier study; now they are flagged and kept.
