@@ -103,6 +103,8 @@ Three actors use the same sequence in three different ways.
 
 ## 7. The ABS natural experiment (2026)
 
+> **Correction (2026-12-30).** The take baseline lacked the absolute pitch height. With it (2024 log loss 0.1556 → 0.1437), the umpire's zone-of-the-day effect is about a third of what is reported below, and it does **not** shrink in 2026 (0.00077 in 2025, 0.00083 in 2026). The apparent halving came from the 2026 strike-zone bounds being fixed by batter height, which made the old baseline's gap smaller in that season only. The take-stage claims in this section are withdrawn; the swing-stage claim is being rechecked.
+
 In 2026 MLB introduced the ABS challenge system (appealing a call to the robot zone). Effects that come from the umpire should shrink; effects that live in the batter's own memory should stay — a chance to test the whole account at once.
 
 - **The "today's zone" effect halved.** Strikingly, it halved even in the umpire's *original* calls, before any challenge — consistent with umpires anchoring less on their own previous calls merely because they can be challenged.
