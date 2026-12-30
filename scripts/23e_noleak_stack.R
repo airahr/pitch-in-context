@@ -103,7 +103,7 @@ cmp("eta_champ", "eta_champ_r4", "stack r5 vs r4")
 cat(sprintf("[swing] 2024 log loss: baseline r4 %.6f | baseline r5 %.6f | stack r4 %.6f | stack r5 %.6f\n",
             mean(llv(x$y, x$eta_G_r4)), mean(llv(x$y, x$eta_G)), mean(llv(x$y, x$eta_champ_r4)), mean(llv(x$y, x$eta_champ))))
 fwrite(rbindlist(RES), paste0("output/tables/stack_r5", sfx, ".csv"))
-s1 <- summary(fit)$s.table; s0 <- summary(champion_fit("swing"))$s.table
+s1 <- summary(fit)$s.table; s0 <- summary(champion_fit("swing", "r4"))$s.table
 chi <- data.table(term = rownames(s1), chi_r4 = round(s0[rownames(s1), "Chi.sq"], 1), chi_r5 = round(s1[, "Chi.sq"], 1))
 chi[, ratio := round(chi_r5 / chi_r4, 2)]
 cat("terms whose chi-sq moved most (r5 / r4):\n"); print(chi[chi_r4 > 30][order(ratio)][c(1:8, (.N - 5):.N)])

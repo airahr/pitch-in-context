@@ -2,7 +2,8 @@
 # The frozen sequence model, in one place (frozen 2026-12-20 after 11b;
 # baseline and coefficients replaced by the repaired stack r2 on 2026-12-21;
 # seen-cloud layer added jointly = stack r3 on 2026-12-24; swing baseline
-# repaired a third time = stack r4 on 2026-12-27, contact stays r3).
+# repaired a third time = stack r4 on 2026-12-27, contact stays r3; swing
+# rebuilt on leak-free zone bounds = stack r5 on 2026-12-31).
 #
 # Everything that defines the champion lives here: the decision plane, the
 # memory classes, the feature build, the clamp protocol, the formula and the
@@ -42,27 +43,55 @@ CHAMPION <- list(
   nn_vec        = list(swing = c("ball", "cstr"), whiff = c("ball", "cstr")),
   # same-PA vector surfaces without the difference surface (whiff: dropped in 11b)
   nn_vec_nodd   = list(swing = character(), whiff = "swung"),
-  # standard stack since 2026-12-27: swing = r4, contact = r3.
+  # standard stack since 2026-12-31: swing = r5, contact = r3.
+  # r5 (swing only; 23a-23f): Savant's per-pitch sz_top / sz_bot depend on whether
+  # the batter swung, and the r2-r4 swing baselines read that. r5 = same spec with
+  # the zone bounds replaced by batter-season medians (champion_zone_fix) from the
+  # baseline F up; pa_res is the running residual against the r5 champion.
+  # A swing table for any season must be built from champion_zone_fix(d).
   # r3 (18a): baseline repaired twice (13a, 13c), champion formula + seen-cloud /
   # repeat layer (R/seencloud.R) fitted jointly on it.
   # r4 (swing only; 13f, 18b, 18c): baseline repaired a third time (three-way
   # location x movement smooths), same formula refitted on it. Contact kept no
-  # block in 13f, so its stack is r3. Known limit: pa_res in the swing tables is
-  # still the running residual against the r2 champion.
+  # block in 13f, so its stack is r3.
   # The tables carry the layer's features, eta_G and eta_champ of their stack.
-  spine         = c(swing = "data/processed/swing_baseline_repair3_eta.rds",
+  spine         = c(swing = "data/processed/swing_baseline_repair3_z_eta.rds",
                     whiff = "data/processed/whiff_baseline_repair2_eta.rds"),
-  fit           = c(swing = "models/champion/fit_swing_r4.rds",
+  fit           = c(swing = "models/champion/fit_swing_r5.rds",
                     whiff = "models/champion/fit_whiff_r3.rds"),
-  tab           = c(swing = "models/champion/final_tab_swing_r4.rds",
+  tab           = c(swing = "models/champion/final_tab_swing_r5.rds",
                     whiff = "models/champion/final_tab_whiff_r3.rds"),
-  tab25         = c(swing = "models/champion/final_tab25_swing_r4.rds",
+  tab25         = c(swing = "models/champion/final_tab25_swing_r5.rds",
                     whiff = "models/champion/final_tab25_whiff_r3.rds"),
-  layer_bounds  = c(swing = "models/champion/r3_bounds_swing.rds",
+  layer_bounds  = c(swing = "models/champion/r5_layer_bounds_swing.rds",
                     whiff = "models/champion/r3_bounds_whiff.rds"),
-  bounds        = c(swing = "models/champion/final_bounds_swing.rds",
+  bounds        = c(swing = "models/champion/r5_bounds_swing.rds",
                     whiff = "models/champion/final_bounds_whiff.rds")
 )
+
+# Zone bounds that cannot carry the swing decision: batter-season medians.
+# Returns a copy of the pitch table; the per-pitch values stay in sz_top_raw / sz_bot_raw.
+champion_zone_fix <- function(d) {
+  d <- copy(d)
+  d[, `:=`(sz_top_raw = sz_top, sz_bot_raw = sz_bot)]
+  d[, c("sz_top", "sz_bot") := .(median(sz_top_raw, na.rm = TRUE), median(sz_bot_raw, na.rm = TRUE)),
+    by = .(game_year, batter)]
+  d[is.na(sz_top_raw) | is.na(sz_bot_raw), c("sz_top", "sz_bot") := NA_real_]
+  d[, plate_z_norm := (plate_z - sz_bot) / (sz_top - sz_bot)]
+  d
+}
+
+# Swing stack r4 (standard 2026-12-27 to 12-31). Its level numbers contain the
+# zone-bound leak; kept so that 18b / 18c / 20a reproduce.
+CHAMPION_R4 <- list(
+  spine = c(swing = "data/processed/swing_baseline_repair3_eta.rds",
+            whiff = "data/processed/whiff_baseline_repair2_eta.rds"),
+  fit   = c(swing = "models/champion/fit_swing_r4.rds",
+            whiff = "models/champion/fit_whiff_r3.rds"),
+  tab   = c(swing = "models/champion/final_tab_swing_r4.rds",
+            whiff = "models/champion/final_tab_whiff_r3.rds"),
+  tab25 = c(swing = "models/champion/final_tab25_swing_r4.rds",
+            whiff = "models/champion/final_tab25_whiff_r3.rds"))
 
 # Stack r2 (2026-12-21 to 12-24): same baseline, champion formula without the
 # seen-cloud layer (13d). Kept so that 14a-18a reproduce their numbers.
@@ -245,8 +274,8 @@ champion_formula <- function(stage, layer = FALSE) {
   as.formula(paste("y ~ 1 + offset(eta) +", paste(tm, collapse = " + ")))
 }
 
-champion_fit <- function(stage, version = c("std", "r3", "r2", "v0"))
-  readRDS(switch(match.arg(version), std = CHAMPION, r3 = CHAMPION_R3, r2 = CHAMPION_R2, v0 = CHAMPION_V0)$fit[[stage]])
+champion_fit <- function(stage, version = c("std", "r4", "r3", "r2", "v0"))
+  readRDS(switch(match.arg(version), std = CHAMPION, r4 = CHAMPION_R4, r3 = CHAMPION_R3, r2 = CHAMPION_R2, v0 = CHAMPION_V0)$fit[[stage]])
 
 # P(y = 1) under the frozen champion for a champion_table().
 champion_predict <- function(tab, stage, fit = champion_fit(stage))
