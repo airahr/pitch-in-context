@@ -10,7 +10,8 @@
 import numpy as np, pandas as pd, os, sys, time
 from sklearn.ensemble import HistGradientBoostingRegressor
 SMOKE = os.environ.get("SMOKE") == "1"
-D = "data/processed/nn_probe_r2/"
+STACK = os.environ.get("STACK", "r2")
+D = "data/processed/nn_probe_" + STACK + "/"
 KEY = ["game_pk", "at_bat_number", "pitch_number"]
 L = 24
 tok = pd.read_csv(D + "pitches.csv")
@@ -123,8 +124,8 @@ rows = []
 for stage in ["swing", "whiff"]:
     tg = pd.read_csv(D + f"target_{stage}.csv")
     te = tg[tg.split == "test"].reset_index(drop=True)
-    f = np.load(f"models/nn_probe/pred_{stage}_A_eta_champ_full_r2.npy")
-    n = np.load(f"models/nn_probe/pred_{stage}_A_eta_champ_none_r2.npy")
+    f = np.load(f"models/nn_probe/pred_{stage}_A_eta_champ_full_" + STACK + ".npy")
+    n = np.load(f"models/nn_probe/pred_{stage}_A_eta_champ_none_" + STACK + ".npy")
     assert len(f) == len(te)
     te["f"] = f; te["n"] = n
     tk = tok[KEY].copy(); tk["row"] = np.arange(N)
@@ -155,5 +156,5 @@ for stage in ["swing", "whiff"]:
     te["gap"] = (ll(y, te.f.to_numpy()) - ll(y, nn_ + ch)); te["cnt"] = pd.Series(tok.balls.to_numpy()[r]).astype(str) + "-" + pd.Series(tok.strikes.to_numpy()[r]).astype(str)
     te["pg"] = ll(y, te.f.to_numpy()) - ll(y, nn_)
     print(te.groupby("cnt").agg(n=("gap", "size"), probe=("pg", "mean"), left=("gap", "mean")).to_string(float_format=lambda x: f"{x:.5f}"))
-pd.DataFrame(rows).to_csv("output/tables/residual_surrogate_r2" + ("_smoke" if SMOKE else "") + ".csv", index=False)
+pd.DataFrame(rows).to_csv("output/tables/residual_surrogate_" + STACK + ("_smoke" if SMOKE else "") + ".csv", index=False)
 print("Done", flush=True)

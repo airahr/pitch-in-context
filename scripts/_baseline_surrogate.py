@@ -18,7 +18,8 @@ import numpy as np, pandas as pd, os, time, itertools
 from sklearn.ensemble import HistGradientBoostingRegressor
 SMOKE = os.environ.get("SMOKE") == "1"
 HI = os.environ.get("PHASE") == "hi"     # higher-order block groups only
-D = "data/processed/nn_probe_r3/"
+STACK = os.environ.get("STACK", "r3")
+D = "data/processed/nn_probe_" + STACK + "/"
 KEY = ["game_pk", "at_bat_number", "pitch_number"]
 tok = pd.read_csv(D + "pitches.csv")
 tok = tok[tok.game_year == 2024].copy()
@@ -49,7 +50,7 @@ rows = []
 for stage in ["swing", "whiff"]:
     tg = pd.read_csv(D + f"target_{stage}.csv")
     te = tg[tg.split == "test"].reset_index(drop=True)
-    te["n"] = np.load(f"models/nn_probe/pred_{stage}_A_eta_champ_none_r3.npy")
+    te["n"] = np.load(f"models/nn_probe/pred_{stage}_A_eta_champ_none_" + STACK + ".npy")
     te = te.merge(tok[KEY + COLS + ["pitch_type"]], on=KEY, how="inner")
     if SMOKE: te = te[te.game_pk.isin(np.sort(te.game_pk.unique())[:300])].reset_index(drop=True)
     y = te.y.to_numpy(); e = te.eta_champ.to_numpy(); c = (te.n - te.eta_champ).to_numpy()
@@ -107,5 +108,5 @@ for stage in ["swing", "whiff"]:
         tab = te.groupby(by).agg(n=("g", "size"), probe=("pg", "mean"), surrogate=("g", "mean"))
         tab["probe_total"] = tab.probe * tab.n / len(te)
         print(tab.sort_values("probe_total").to_string(float_format=lambda x: f"{x:.5f}"), flush=True)
-pd.DataFrame(rows).to_csv("output/tables/baseline_surrogate_r3" + ("_hi" if HI else "") + ("_smoke" if SMOKE else "") + ".csv", index=False)
+pd.DataFrame(rows).to_csv("output/tables/baseline_surrogate_" + STACK + ("_hi" if HI else "") + ("_smoke" if SMOKE else "") + ".csv", index=False)
 print("Done", flush=True)
